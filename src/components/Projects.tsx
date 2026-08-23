@@ -2,10 +2,6 @@ import { useRef, useEffect, type ReactNode } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { Magnetic } from './ui'
 import LaptopScene from './LaptopScene'
-import img1 from '../assets/image-1.jpg'
-import img2 from '../assets/image-2.jpg'
-import img3 from '../assets/image-3.jpg'
-import img4 from '../assets/image-4.png'
 
 /* ------------------------------------------------------------------ *
  * Shared 3D stage — a perspective container whose children live at
@@ -127,7 +123,7 @@ function WaterScene() {
 }
 
 /* ----------------------------- Scene 3: Creative media ------------ */
-const MEDIA = [img1, img2, img3, img4]
+const MEDIA = ["/images/image-1.jpg", "/images/image-2.jpg", "/images/image-3.jpg", "/images/image-4.png"]
 
 function MediaScene() {
   const containerRef = useRef<HTMLDivElement | null>(null)

@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import portrait from '../assets/hero-portrait.png'
 import { Magnetic } from './ui'
 
 export default function Hero() {
@@ -109,7 +108,7 @@ export default function Hero() {
           <div className="absolute left-1/2 top-[60%] h-[260px] w-[300px] -translate-x-1/2 rounded-full bg-[#3fa7ff] opacity-30 blur-[70px]" />
           <motion.img
             style={{ x: px, y: py }}
-            src={portrait}
+            src="/images/hero-portrait.png"
             alt="Alfi Al Faizi holding a camera"
             className="relative z-10 max-h-[560px] w-auto object-contain drop-shadow-[0_25px_60px_rgba(0,0,0,0.55)]"
           />

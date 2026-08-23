@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import avatar from '../assets/avatar.png'
 import { Magnetic } from './ui'
 
 const EMAIL = 'alfialfaizi96@gmail.com'
@@ -45,7 +44,7 @@ export default function Contact() {
         <div className="flex flex-col items-start gap-5">
           <div className="flex items-center gap-4">
             <div className="h-16 w-16 overflow-hidden rounded-2xl border border-white/15 bg-[#0d2140]">
-              <img src={avatar} alt="Alfi Al Faizi" className="h-full w-full object-cover" />
+              <img src="/images/avatar.png" alt="Alfi Al Faizi" className="h-full w-full object-cover" />
             </div>
             <div>
               <h3 className="font-display text-2xl font-semibold text-white">Alfi Al Faizi</h3>

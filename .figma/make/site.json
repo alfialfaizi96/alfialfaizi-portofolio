@@ -1,0 +1,10 @@
+{
+  "description": "Generates custom websites from markdown prompts, enabling users to quickly create tailored web pages without coding expertise.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

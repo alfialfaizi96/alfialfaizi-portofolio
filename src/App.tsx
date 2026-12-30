@@ -10,6 +10,10 @@ import { bindExperienceSnap } from './scroll'
 
 export default function App() {
   const [opened, setOpened] = useState<number | null>(null)
+  const [revealed, setRevealed] = useState(0)
+  const [dismissed, setDismissed] = useState<number[]>([])
+  const experience = useRef<HTMLElement>(null)
+  const experienceStage = useRef<HTMLDivElement>(null)
   const experienceHeading = useRef<HTMLHeadingElement>(null)
   const folders = useRef<HTMLDivElement>(null)
 
@@ -58,10 +62,28 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    const section = experience.current
+    const stage = experienceStage.current
     const heading = experienceHeading.current
     const grid = folders.current
-    if (heading && grid) return bindExperienceSnap(heading, grid)
+    if (section && stage && heading && grid) {
+      return bindExperienceSnap(section, stage, heading, grid, (count) => {
+        setRevealed(count)
+        setDismissed((current) => current.filter((index) => index < count))
+      })
+    }
   }, [])
+
+  function toggleFolder(index: number) {
+    if (index < revealed) {
+      setDismissed((current) => current.includes(index)
+        ? current.filter((item) => item !== index)
+        : [...current, index])
+      setOpened((current) => current === index ? null : current)
+    } else {
+      setOpened((current) => current === index ? null : index)
+    }
+  }
 
   return (
     <>
@@ -72,8 +94,8 @@ export default function App() {
       <Navigation />
       <main id="content" tabIndex={-1}>
         <About />
-        <section className="experience" id="experience" aria-labelledby="experience-title">
-          <div className="experience-track">
+        <section className="experience" id="experience" ref={experience} aria-labelledby="experience-title">
+          <div className="experience-track" ref={experienceStage}>
             <div className="wrap">
               <div className="section-intro">
                 <h2 id="experience-title" ref={experienceHeading}>Experience</h2>
@@ -82,15 +104,18 @@ export default function App() {
                 className="folders"
                 ref={folders}
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape') setOpened(null)
+                  if (e.key === 'Escape') {
+                    setOpened(null)
+                    setDismissed(experiences.slice(0, revealed).map((_, index) => index))
+                  }
                 }}
               >
                 {experiences.map((folder, i) => (
                   <GlassFolder
                     key={folder.title}
                     index={i}
-                    open={opened === i}
-                    toggle={() => setOpened(opened === i ? null : i)}
+                    open={i < revealed ? !dismissed.includes(i) : opened === i}
+                    toggle={() => toggleFolder(i)}
                   />
                 ))}
               </div>

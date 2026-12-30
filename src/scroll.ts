@@ -140,22 +140,63 @@ function glideTo(stop: ScrollStop, landing: number, direction: number, origin?: 
   })
 }
 
-export function bindExperienceSnap(heading: HTMLHeadingElement, folders: HTMLDivElement) {
+export function bindExperienceSnap(
+  experience: HTMLElement,
+  stage: HTMLDivElement,
+  heading: HTMLHeadingElement,
+  folders: HTMLDivElement,
+  revealFolders: (count: number) => void,
+) {
   const navigation = document.querySelector<HTMLElement>('.navigation')
   const about = document.getElementById('about')
   const project = document.getElementById('project')
   if (!navigation || !about || !project) return
   const folderControls = [...folders.querySelectorAll('.folder-trigger')]
+  const pageTop = (section: HTMLElement) => window.scrollY + section.getBoundingClientRect().top
+  const pause = () => parseFloat(getComputedStyle(about).getPropertyValue('--section-scroll-pause')) || 0
+  const sequenceDistance = () => experience.offsetHeight - stage.offsetHeight - pause()
+  const motion = gsap.matchMedia()
+
+  motion.add(canSnap.media, () => {
+    experience.dataset.sequence = 'true'
+    let openCount = 0
+    const paint = ({ progress }: ScrollTrigger) => {
+      const night = gsap.utils.clamp(0, 1, (progress - .25) / .58)
+      stage.style.setProperty('--experience-night', night.toFixed(3))
+      const tone = night >= .62 ? 'dark' : 'light'
+      if (experience.dataset.tone !== tone) experience.dataset.tone = tone
+
+      const count = gsap.utils.clamp(0, folderControls.length, Math.floor((progress - .48) / .1) + 1)
+      if (openCount !== count) {
+        openCount = count
+        revealFolders(count)
+      }
+    }
+    const sequence = ScrollTrigger.create({
+      trigger: experience,
+      start: 'top top',
+      end: () => '+=' + Math.max(1, sequenceDistance()),
+      onUpdate: paint,
+      onRefresh: paint,
+    })
+    paint(sequence)
+    return () => {
+      sequence.kill()
+      delete experience.dataset.sequence
+      delete experience.dataset.tone
+      stage.style.removeProperty('--experience-night')
+      revealFolders(0)
+    }
+  })
+
   const experiencePosition = () => {
     const headingTop = heading.getBoundingClientRect().top
     const inset = navigation.getBoundingClientRect().bottom + 24
     if (navigation.dataset.open === 'true' || folderControls.some(folder =>
         folder.getBoundingClientRect().bottom - headingTop + inset > window.innerHeight - 16,
       )) return
-    return window.scrollY + headingTop - inset
+    return experience.dataset.sequence === 'true' ? pageTop(experience) : window.scrollY + headingTop - inset
   }
-  const pageTop = (section: HTMLElement) => window.scrollY + section.getBoundingClientRect().top
-  const pause = () => parseFloat(getComputedStyle(about).getPropertyValue('--section-scroll-pause')) || 0
   const fromAbout: ScrollStop = {
     ...sectionSnap,
     bounds: () => {
@@ -172,7 +213,8 @@ export function bindExperienceSnap(heading: HTMLHeadingElement, folders: HTMLDiv
       const landing = experiencePosition()
       if (landing === undefined) return
       const origin = pageTop(project)
-      return { landing, gate: origin - pause(), origin }
+      const end = experience.dataset.sequence === 'true' ? landing + sequenceDistance() : landing
+      return { landing: end, gate: origin - pause(), origin }
     },
   }
   const unbind = bindScrollStops([
@@ -222,6 +264,7 @@ export function bindExperienceSnap(heading: HTMLHeadingElement, folders: HTMLDiv
   return () => {
     unlisten()
     unbind()
+    motion.revert()
   }
 }
 

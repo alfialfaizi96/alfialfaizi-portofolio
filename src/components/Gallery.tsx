@@ -13,6 +13,8 @@ import { photos } from '../data/media'
 import { projects } from '../data/portfolio'
 import { pageScroll } from '../scroll'
 
+const featured = photos.flatMap((work, index) => (work.featured ? [index] : []))
+
 export default function Gallery({ embeddedProgress }: { embeddedProgress?: MotionValue<number> }) {
   const track = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -78,7 +80,7 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
         <div className="gallery-top wrap">
           <h2 id="media-title">Portofolio media</h2>
           <button type="button" className="text-link" onClick={() => show(0)}>
-            Lihat semua foto <span aria-hidden="true">↗</span>
+            Lihat semua karya <span aria-hidden="true">↗</span>
           </button>
         </div>
         <motion.div
@@ -90,10 +92,15 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
             style={still ? undefined : { rotateX, rotateY, rotateZ, z }}
           >
             {columns.map((y, col) => {
-              const original = photos.map((_, i) => i).filter((i) => i % 4 === col)
+              const original = featured.filter((_, index) => index % columns.length === col)
               const sequence = still
                 ? original
-                : [...original, (col + 2) % photos.length, (col + 7) % photos.length, ...original]
+                : [
+                    ...original,
+                    featured[(col + 2) % featured.length],
+                    featured[(col + 7) % featured.length],
+                    ...original,
+                  ]
               return (
                 <motion.div key={col} className="photo-strip" style={still ? undefined : { y }}>
                   {sequence.map((i, n) => (
@@ -102,13 +109,12 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
                       key={n}
                       className="photo"
                       onClick={() => show(i)}
-                      aria-label={'Buka foto ' + photos[i].title}
+                      aria-label={'Buka karya ' + photos[i].title}
                       tabIndex={still ? 0 : -1}
                     >
                       <img
                         src={photos[i].src}
                         alt={photos[i].alt}
-                        style={{ objectPosition: photos[i].focus }}
                         loading={near ? 'eager' : 'lazy'}
                         decoding="async"
                       />
@@ -121,8 +127,8 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
           </motion.div>
         </motion.div>
         <div className="gallery-foot wrap">
-          <span>Dokumentasi kampus dan keseharian</span>
-          <span>{photos.length} foto</span>
+          <span>Publikasi, dokumentasi, dan desain</span>
+          <span>{photos.length} karya</span>
         </div>
       </div>
       {createPortal(<dialog
@@ -149,7 +155,7 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
             <span>
               {selected + 1} / {photos.length}
             </span>
-            <button type="button" onClick={() => dialog.current?.close()} aria-label="Tutup foto">
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Tutup karya">
               Tutup ×
             </button>
           </div>
@@ -160,10 +166,10 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
               <p>{photo.caption}</p>
             </div>
             <div className="photo-step">
-              <button type="button" onClick={() => step(-1)} aria-label="Foto sebelumnya">
+              <button type="button" onClick={() => step(-1)} aria-label="Karya sebelumnya">
                 ←
               </button>
-              <button type="button" onClick={() => step(1)} aria-label="Foto berikutnya">
+              <button type="button" onClick={() => step(1)} aria-label="Karya berikutnya">
                 →
               </button>
             </div>

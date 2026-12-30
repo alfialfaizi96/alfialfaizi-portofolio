@@ -69,7 +69,7 @@
   display: block;
   width: 100%;
   padding: 0;
-  aspect-ratio: 1.36;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   color: white;
   background: #182630;
@@ -78,7 +78,7 @@
 .photo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.45s;
   backface-visibility: hidden;
 }
@@ -151,8 +151,6 @@
 .lightbox-meta p {
   margin-top: 7px;
   color: #c0dce9;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   font-size: 13px;
 }
 .photo-step {
@@ -764,9 +762,6 @@ footer a {
   .photo-strip {
     width: 100%;
     gap: 10px;
-  }
-  .photo {
-    aspect-ratio: 1.1;
   }
   .holo-card {
     transform: none !important;

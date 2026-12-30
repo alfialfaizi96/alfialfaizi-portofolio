@@ -1,0 +1,147 @@
+.project-scroll .laptop-track { height: auto; }
+.project-scroll .laptop-pin { position: relative; height: 100svh; }
+.project-scroll .project-portal { opacity: 0; visibility: hidden; background: transparent; pointer-events: none; }
+.project-scroll .project-portal { display: block; padding: 0; overflow: hidden; }
+.project-scroll .shelf-viewport { position: absolute; inset: 0; overflow: hidden; }
+.project-scroll .shelf-tabs { position: absolute; z-index: 3; top: clamp(82px, 12svh, 130px); left: 0; right: 0; }
+.project-scroll .shelf-rail { position: absolute; inset: 0 auto auto 0; width: 100%; will-change: transform; }
+.project-scroll .shelf-scene { height: 100svh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.17fr) minmax(0, .82fr); gap: clamp(25px, 6vw, 110px); align-items: center; padding-top: clamp(105px, 16svh, 165px); padding-bottom: 28px; }
+.project-scroll .shelf-scene .study-view { height: min(57svh, 650px); }
+.project-scroll .shelf-scene .study-copy { will-change: transform, filter, opacity; }
+.project-scroll .gallery-embedded { height: 100svh; background: transparent; color: #f1f3ef; }
+.project-scroll .gallery-embedded .gallery-pin { position: relative; height: 100svh; padding-top: 0; }
+.project-scroll .gallery-embedded .gallery-window { height: 76%; margin-top: 7svh; }
+@media (max-width: 760px) {
+  .project-scroll .shelf-scene { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: 14px; padding-top: 125px; padding-bottom: 40px; }
+  .project-scroll .shelf-scene .study-view { height: 39svh; }
+  .project-scroll .shelf-scene .study-copy { max-width: none; }
+  .project-scroll .shelf-scene .study-copy h3 { font-size: clamp(32px, 8vw, 52px); margin: 7px 0; }
+  .project-scroll .shelf-scene .study-copy > p:not(.tools) { font-size: 14px; line-height: 1.4; }
+  .project-scroll .gallery-embedded .gallery-window { height: 70%; margin-top: 10svh; }
+}
+.project-scroll[data-reduced='true'] .laptop-pin { height: auto; overflow: visible; }
+.project-scroll[data-reduced='true'] .project-title { position: relative; top: 0; padding-top: 100px; height: 75svh; }
+.project-scroll[data-reduced='true'] .laptop-canvas,
+.project-scroll[data-reduced='true'] .model-backup { height: 75svh; }
+.project-scroll[data-reduced='true'] .project-portal { position: relative; opacity: 1; visibility: visible; padding: 70px 0; overflow: visible; }
+.project-scroll[data-reduced='true'] .shelf-viewport { position: relative; overflow: visible; }
+.project-scroll[data-reduced='true'] .shelf-tabs { position: relative; top: auto; margin-bottom: 24px; }
+.project-scroll[data-reduced='true'] .shelf-rail { position: relative; transform: none !important; }
+.project-scroll[data-reduced='true'] .shelf-scene { height: auto; min-height: 0; display: grid; padding: 30px 0; }
+.project-scroll[data-reduced='true'] .gallery-embedded { height: auto; padding: 80px 0 45px; }
+.project-scroll[data-reduced='true'] .gallery-embedded .gallery-pin { height: auto; position: relative; flex-direction: column; gap: 25px; }
+.project-scroll[data-reduced='true'] .gallery-embedded .gallery-top,
+.project-scroll[data-reduced='true'] .gallery-embedded .gallery-foot { position: static; }
+.project-scroll[data-reduced='true'] .gallery-embedded .gallery-window { height: auto; width: min(100% - 2 * var(--gutter), 1470px); margin: 0; overflow: visible; background: transparent; }
+.project-scroll[data-reduced='true'] .gallery-embedded .gallery-window::after { display: none; }
+.project-scroll[data-reduced='true'] .gallery-embedded .gallery-matrix { position: static; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; transform: none; }
+.project-scroll[data-reduced='true'] .gallery-embedded .photo-strip { width: 100%; gap: 10px; }
+.project-scroll[data-reduced='true'] .project-instruction { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .project-scroll .shelf-body { animation: none; }
+}
+@media (max-height: 590px) and (max-width: 599px) {
+  .project-scroll:not([data-reduced='true']) .laptop-canvas,
+  .project-scroll:not([data-reduced='true']) .model-backup { height: 100%; min-height: 0; }
+  .project-scroll:not([data-reduced='true']) .project-title { position: absolute; top: 80px; padding-top: 0; height: auto; }
+  .project-scroll:not([data-reduced='true']) .project-portal { position: absolute; inset: 0; padding: 70px 0 15px; }
+}
+
+.project-scroll .gallery-embedded .gallery-window { background: transparent; }
+.project-scroll .gallery-embedded .gallery-window::after { background: linear-gradient(var(--media-background), transparent 18%, transparent 83%, var(--media-background)); }
+.project-scroll[data-reduced='true'] .study-copy { opacity: 1 !important; filter: none !important; transform: none !important; }
+
+/* Each chapter holds in place; only its model and copy enter/exit. */
+.project-scroll .shelf-rail { inset: 0; height: 100%; }
+.project-scroll .shelf-scene { position: absolute; inset: 0; margin-inline: auto; }
+.project-scroll .shelf-media { position: absolute; inset: 0; }
+.project-scroll .shelf-tabs { background: #111d26; }
+.project-scroll .shelf-scene .study-view { background: transparent; border: 0; }
+.project-scroll[data-reduced='true'] .shelf-rail { height: auto; }
+.project-scroll[data-reduced='true'] .shelf-scene,
+.project-scroll[data-reduced='true'] .shelf-media { position: relative; opacity: 1 !important; transform: none !important; }
+
+.project-scroll .project-display {
+  position: absolute;
+  top: var(--wtp-top, 19%);
+  left: var(--wtp-left, 10%);
+  width: var(--wtp-width, 58%);
+  height: var(--wtp-height, 52%);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #191e23;
+}
+.project-scroll:not([data-reduced='true']) .project-display {
+  clip-path: inset(1px round 6px);
+}
+.project-scroll .wtp-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.project-scroll .project-portal:not([inert]) :is(.project-display, .wtp-media):not([inert]) { pointer-events: auto; }
+/* The viewer forwards wheel gestures and still accepts orbit and selection input. */
+.lenis.lenis-smooth .project-portal:not([inert]) .project-display:not([inert]) .wtp-screen { pointer-events: auto; }
+.project-scroll .aircraft-copy { opacity: 0; }
+.project-scroll .wtp-copy {
+  position: absolute;
+  inset: 0 6% 0 76%;
+  align-content: center;
+}
+.project-scroll .wtp-copy h3 { font-size: clamp(23px, 3.15vw, 60px); }
+.project-scroll .wtp-copy .wtp-controls {
+  margin-top: 14px;
+  font-size: .82rem;
+  color: #a6b8c2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-scroll [data-media-cover='partial'] :is(.laptop-canvas, .model-backup, .project-display, .wtp-copy) {
+    filter: blur(var(--project-exit-blur, 0px)) !important;
+  }
+}
+.project-scroll [data-media-cover] .project-portal:not([inert]) .project-display,
+.project-scroll [data-media-cover] .wtp-copy {
+  pointer-events: none;
+}
+.project-scroll .wtp-media {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  background: radial-gradient(ellipse at 50% 52%, var(--media-glow), transparent 65%), var(--media-background);
+}
+@media (max-width: 760px) {
+  .project-scroll .wtp-copy {
+    inset: 63% 8% auto;
+    max-height: 34%;
+    overflow: auto;
+    pointer-events: auto;
+  }
+  .project-scroll .wtp-copy h3 { margin-block: 4px; }
+}
+.project-scroll[data-reduced='true'] .project-display,
+.project-scroll[data-reduced='true'] .wtp-copy,
+.project-scroll[data-reduced='true'] .wtp-media {
+  position: relative;
+  inset: auto;
+  transform: none;
+}
+.project-scroll[data-reduced='true'] .project-portal { display: flex; flex-direction: column; align-items: stretch; }
+.project-scroll[data-reduced='true'] .project-display {
+  width: 88%;
+  height: 58svh;
+  margin: auto;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.project-scroll .project-model-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  width: 88%;
+  margin: 0 auto 18px;
+  pointer-events: auto;
+}
+.project-scroll .project-model-options [aria-pressed='true'] { color: #8fd4f0; }
+.project-scroll .wtp-copy[hidden] { display: none; }
+.project-scroll[data-reduced='true'] .wtp-copy { max-height: none; margin: 28px auto; width: 88%; }

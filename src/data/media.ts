@@ -1,0 +1,58 @@
+export const photos = [
+  {
+    src: "/media/basket-pertandingan.webp",
+    title: "Di bawah ring",
+    alt: "Pemain basket melompat ke arah ring di tengah pertandingan.",
+    caption: "Dokumentasi pertandingan basket",
+    focus: "50% 42%",
+  },
+  {
+    src: "/media/gik-tangga.webp",
+    title: "Potret tim di GIK",
+    alt: "Tim berjaket biru berpose di tangga beton.",
+    caption: "Potret kelompok di Gelanggang Inovasi dan Kreativitas",
+    focus: "50% 54%",
+  },
+  {
+    src: "/media/senja-atap.webp",
+    title: "Senja di atas atap",
+    alt: "Langit jingga menyala di atas siluet atap dan pepohonan.",
+    caption: "Studi cahaya sore",
+    focus: "50% 65%",
+  },
+  {
+    src: "/media/jejak-cahaya.webp",
+    title: "Jejak cahaya",
+    alt: "Garis cahaya melengkung di belakang sekelompok orang berjaket hijau.",
+    caption: "Eksperimen eksposur panjang",
+    focus: "50% 45%",
+  },
+  {
+    src: "/media/basket-potret-tim.webp",
+    title: "Potret tim basket",
+    alt: "Tim basket berseragam biru berpose dengan bola di studio.",
+    caption: "Dokumentasi studio tim basket",
+    focus: "50% 53%",
+  },
+  {
+    src: "/media/cahaya-jendela.webp",
+    title: "Cahaya di jendela",
+    alt: "Cahaya jendela jatuh pada daun, vas kaca, dan pot kecil.",
+    caption: "Studi cahaya alami",
+    focus: "50% 50%",
+  },
+  {
+    src: "/media/fasad-kampus.webp",
+    title: "Fasad kampus",
+    alt: "Fasad putih berpola segitiga dibingkai pepohonan.",
+    caption: "Dokumentasi arsitektur kampus",
+    focus: "50% 44%",
+  },
+  {
+    src: "/media/basket-lompatan.webp",
+    title: "Lompatan di studio",
+    alt: "Pemain basket berseragam biru melompat sambil memegang bola.",
+    caption: "Potret olahraga",
+    focus: "50% 52%",
+  },
+]

@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DWG-TK-FISIKA-UGM-0001 | 3D Piping & Equipment CAD Model (REV 1A)</title>
+  <style>
+    :root {
+      --bg-ui: rgba(22, 26, 31, 0.92);
+      --border-ui: rgba(170, 178, 186, 0.34);
+      --text-main: #e6eaee;
+      --text-dim: #9aa2ab;
+      --btn-hover: rgba(255, 255, 255, 0.12);
+      --btn-active-bg: #dde2e7;
+      --btn-active-text: #14181c;
+    }
+
+    body.paper-mode {
+      --bg-ui: rgba(246, 247, 248, 0.94);
+      --border-ui: rgba(27, 31, 36, 0.32);
+      --text-main: #181c20;
+      --text-dim: #555c65;
+      --btn-hover: rgba(0, 0, 0, 0.08);
+      --btn-active-bg: #1b1f24;
+      --btn-active-text: #f4f5f7;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1e23;
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    /* Top-left title strip */
+    #title-strip {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 25;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+      padding: 5px 9px;
+      backdrop-filter: blur(8px);
+    }
+    #title-strip .t-main {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    #title-strip .t-sub {
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 1px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Compact CAD Toolbar */
+    #toolbar {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+      max-width: calc(100vw - 320px);
+      pointer-events: none;
+    }
+
+    .tb-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+      padding: 2px 3px;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 15px;
+      background: var(--border-ui);
+      margin: 0 2px;
+    }
+
+    .tb-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 6px;
+      border-radius: 2px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: background 0.1s ease;
+    }
+    .tb-btn:hover { background: var(--btn-hover); }
+    .tb-btn.active {
+      background: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      font-weight: 700;
+    }
+
+    #btn-restore-ui {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 40;
+      display: none;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      color: var(--text-main);
+      padding: 5px 10px;
+      font-size: 10px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    /* Layer Manager */
+    #layers-panel {
+      position: fixed;
+      top: 52px;
+      right: 10px;
+      z-index: 30;
+      width: 245px;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+      backdrop-filter: blur(8px);
+      display: none;
+      font-size: 10px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 9px;
+      border-bottom: 1px solid var(--border-ui);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+
+    .layer-list {
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 4px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .layer-item:hover { background: var(--btn-hover); }
+    .layer-item input { accent-color: #7d858f; cursor: pointer; }
+
+    /* Tag Inspector Panel */
+    #inspector {
+      position: fixed;
+      top: 58px;
+      left: 10px;
+      z-index: 30;
+      width: 298px;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+      backdrop-filter: blur(8px);
+      display: none;
+      font-size: 10px;
+    }
+
+    .ins-body {
+      padding: 8px 9px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .ins-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-ui);
+      padding-bottom: 3px;
+    }
+    .ins-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .ins-k {
+      color: var(--text-dim);
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ins-v { font-weight: 500; word-break: break-word; }
+
+    /* PIPING SPEC / LINE LIST Audit Drawer */
+    #spec-drawer {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      max-height: 44vh;
+      z-index: 38;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      font-size: 9.5px;
+    }
+
+    #spec-drawer .spec-basis {
+      padding: 4px 10px;
+      border-bottom: 1px solid var(--border-ui);
+      color: var(--text-dim);
+      font-size: 8.5px;
+    }
+
+    .spec-table-wrap {
+      overflow: auto;
+      padding: 4px 8px 8px;
+    }
+
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+    table.spec-table th, table.spec-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border-ui);
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.spec-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-ui);
+      font-size: 8px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+    table.spec-table tr.spec-row { cursor: pointer; }
+    table.spec-table tr.spec-row:hover { background: var(--btn-hover); }
+    table.spec-table tr.spec-row.active-row {
+      background: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      font-weight: 700;
+    }
+    .pass-badge {
+      display: inline-block;
+      border: 1px solid currentColor;
+      padding: 0px 4px;
+      font-size: 8px;
+      font-weight: 700;
+      border-radius: 1px;
+    }
+
+    /* Bottom-left synced UCS Triad & Scale Bar */
+    #ucs-wrap {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    #ucs-canvas {
+      width: 78px;
+      height: 78px;
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+    }
+
+    #scale-bar {
+      background: var(--bg-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 2px;
+      padding: 5px 8px;
+      font-size: 8.5px;
+      backdrop-filter: blur(8px);
+    }
+
+    .sb-track {
+      display: flex;
+      width: 144px;
+      height: 5px;
+      border: 1px solid var(--text-main);
+      margin-top: 3px;
+    }
+    .sb-seg { flex: 1; }
+    .sb-seg.fill { background: var(--text-main); }
+    .sb-ticks {
+      display: flex;
+      justify-content: space-between;
+      width: 144px;
+      margin-top: 2px;
+      color: var(--text-dim);
+      font-size: 7.5px;
+    }
+
+    /* Bottom-right ISO Title Block */
+    #title-block {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      z-index: 25;
+      width: min(468px, calc(100vw - 20px));
+      background: var(--bg-ui);
+      border: 1.5px solid var(--border-ui);
+      border-radius: 2px;
+      backdrop-filter: blur(8px);
+      font-size: 8.5px;
+    }
+
+    .tb-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 7px;
+      border-bottom: 1px solid var(--border-ui);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 8px;
+    }
+
+    .tb-grid { display: grid; grid-template-columns: repeat(12, 1fr); }
+
+    .tb-cell {
+      padding: 3px 5px;
+      border-right: 1px solid var(--border-ui);
+      border-bottom: 1px solid var(--border-ui);
+    }
+    .tb-cell:last-child { border-right: none; }
+    .tb-cell-label {
+      font-size: 6.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tb-cell-val {
+      font-size: 8.5px;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 0 4px;
+    }
+    .close-btn:hover { opacity: 0.7; }
+
+    @media (max-width: 980px) {
+      #toolbar { max-width: calc(100vw - 20px); top: 54px; left: 10px; justify-content: flex-start; }
+      #scale-bar { display: none; }
+      #inspector { top: 122px; }
+      #layers-panel { top: 122px; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./three.module.min.js",
+        "three/addons/": "./"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div id="title-strip" class="mono">
+    <div class="t-main">WATER TREATMENT — 3D PIPING &amp; EQUIPMENT MODEL</div>
+    <div class="t-sub">DWG-TK-FISIKA-UGM-0001 | REV 1A (STD PIPING) | 1 UNIT = 1.0 m</div>
+  </div>
+
+  <button id="btn-restore-ui" class="mono">[SHOW HUD (H)]</button>
+
+  <header id="toolbar">
+    <div class="tb-group">
+      <button data-mode="model" class="tb-btn mode-btn active">Model</button>
+      <button data-mode="paper" class="tb-btn mode-btn">Paper</button>
+      <button data-mode="hidden" class="tb-btn mode-btn">Hidden</button>
+    </div>
+    <div class="tb-group">
+      <button data-view="iso" class="tb-btn view-btn active">ISO</button>
+      <button data-view="top" class="tb-btn view-btn">TOP</button>
+      <button data-view="front" class="tb-btn view-btn">FRONT</button>
+      <button data-view="side" class="tb-btn view-btn">SIDE</button>
+      <button data-view="pumps" class="tb-btn view-btn">PUMPS</button>
+      <button data-view="header" class="tb-btn view-btn">HEADER</button>
+      <button data-view="sludge" class="tb-btn view-btn">SLUDGE/AIR</button>
+      <button data-view="inst" class="tb-btn view-btn">INST</button>
+    </div>
+    <div class="tb-group">
+      <button id="btn-ortho" class="tb-btn">Ortho</button>
+      <button id="btn-section" class="tb-btn">Section Cut</button>
+      <button id="btn-labels" class="tb-btn active">Labels</button>
+      <button id="btn-layers" class="tb-btn">Layers</button>
+      <button id="btn-spec" class="tb-btn">PIPING SPEC</button>
+      <button id="btn-export" class="tb-btn">Export PNG</button>
+      <button id="btn-hide-ui" class="tb-btn">Hide</button>
+    </div>
+  </header>
+
+  <aside id="layers-panel">
+    <div class="panel-head">
+      <span class="mono">Layer Manager</span>
+      <button id="btn-close-layers" class="close-btn mono">✕</button>
+    </div>
+    <div class="layer-list mono" id="layer-checkboxes"></div>
+  </aside>
+
+  <aside id="inspector">
+    <div class="panel-head">
+      <span class="mono">Properties / Tag Inspector</span>
+      <button id="btn-close-inspector" class="close-btn mono">✕</button>
+    </div>
+    <div class="ins-body" id="inspector-content"></div>
+  </aside>
+
+  <section id="spec-drawer">
+    <div class="panel-head">
+      <span class="mono">Piping Spec &amp; Line List Audit Drawer (ASME B36.10M/19M | B16.5 CL150 | B16.9 LR)</span>
+      <button id="btn-close-spec" class="close-btn mono">✕</button>
+    </div>
+    <div class="spec-basis mono">
+      Design Basis (Assumed): Q = 240 m³/h (66.7 L/s), 6 Duty + 2 Standby Intake Pumps @ 40 m³/h each. Click any row to highlight &amp; frame the line in 3D.
+    </div>
+    <div class="spec-table-wrap">
+      <table class="spec-table mono">
+        <thead>
+          <tr>
+            <th>Line No.</th>
+            <th>Service</th>
+            <th>DN / NPS</th>
+            <th>OD × WT (mm)</th>
+            <th>Standard / Mat.</th>
+            <th>Q (m³/h)</th>
+            <th>v (m/s)</th>
+            <th>Flange Class</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="spec-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="ucs-wrap">
+    <canvas id="ucs-canvas" width="156" height="156"></canvas>
+    <div id="scale-bar" class="mono">
+      <div>DIMENSION (mm) | 1 UNIT = 1,000 mm</div>
+      <div class="sb-track">
+        <div class="sb-seg fill"></div>
+        <div class="sb-seg"></div>
+        <div class="sb-seg fill"></div>
+      </div>
+      <div class="sb-ticks">
+        <span>0</span><span>2,000</span><span>4,000</span><span>6,000</span>
+      </div>
+    </div>
+  </div>
+
+  <footer id="title-block">
+    <div class="tb-header-bar mono">
+      <span>FAKULTAS TEKNIK UGM — DEPARTEMEN TEKNIK NUKLIR DAN TEKNIK FISIKA</span>
+      <button id="btn-toggle-tb" class="close-btn mono" title="Collapse/Expand">_</button>
+    </div>
+    <div id="tb-body" class="tb-grid mono">
+      <div class="tb-cell" style="grid-column: span 8;">
+        <div class="tb-cell-label">Drawing Title</div>
+        <div class="tb-cell-val">WATER TREATMENT — 3D PIPING &amp; EQUIPMENT MODEL</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 4;">
+        <div class="tb-cell-label">Drawing No. / Rev</div>
+        <div class="tb-cell-val">DWG-TK-FISIKA-UGM-0001 | 1A (STD PIPING)</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 4;">
+        <div class="tb-cell-label">Prepared By</div>
+        <div class="tb-cell-val">ALFI AL FAIZI</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 4;">
+        <div class="tb-cell-label">Checker</div>
+        <div class="tb-cell-val">AZKAL ANAS</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 4;">
+        <div class="tb-cell-label">Program Studi</div>
+        <div class="tb-cell-val">TEKNIK FISIKA</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 6;">
+        <div class="tb-cell-label">Discipline Eng. Mgr</div>
+        <div class="tb-cell-val">AYODIA P. T</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 6;">
+        <div class="tb-cell-label">Mgr Project Eng.</div>
+        <div class="tb-cell-val">AYODYA P. T</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 3; border-bottom: none;">
+        <div class="tb-cell-label">Dimension</div>
+        <div class="tb-cell-val">DIMENSION (mm)</div>
+      </div>
+      <div class="tb-cell" style="grid-column: span 9; border-bottom: none;">
+        <div class="tb-cell-label">Notes</div>
+        <div class="tb-cell-val">SCALE 1:1 TRUE OD | ASME B36.10M/19M, B16.5 CL150, B16.9 LR | Q=240 m³/h (ASSUMED BASIS)</div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/OrbitControls.js';
+    import { createProjectFlight } from './project-flight.js';
+    import { createCadGrid } from './cad-grid.js';
+    import { createCameraFocus } from './camera-focus.js';
+
+    /* =========================================================================
+     * 1. VERIFIED ASME / ISO PIPING SPECIFICATIONS (1 Three.js unit = 1.0 m)
+     * ========================================================================= */
+    const PIPE_SPECS = {
+      DN15: {
+        dn: 'DN15', nps: '1/2"', od: 0.0213, id: 0.0158, wtMm: 2.77,
+        flgOD: 0.089, flgThk: 0.0112, bolts: 4, lrR: 0.038, mat: 'SS316L SCH40S'
+      },
+      DN25: {
+        dn: 'DN25', nps: '1"', od: 0.0334, id: 0.0266, wtMm: 3.38,
+        flgOD: 0.108, flgThk: 0.0143, bolts: 4, lrR: 0.038, mat: 'SS316L SCH40S'
+      },
+      DN50: {
+        dn: 'DN50', nps: '2"', od: 0.0603, id: 0.0525, idSS: 0.0548, wtMm: 3.91, wtSS: 2.77,
+        flgOD: 0.152, flgThk: 0.0191, bolts: 4, lrR: 0.076, mat: 'CS SCH40'
+      },
+      DN50_SS10S: {
+        dn: 'DN50', nps: '2"', od: 0.0603, id: 0.0548, wtMm: 2.77,
+        flgOD: 0.152, flgThk: 0.0191, bolts: 4, lrR: 0.076, mat: 'SS316L SCH10S'
+      },
+      DN65: {
+        dn: 'DN65', nps: '2-1/2"', od: 0.0730, id: 0.0627, wtMm: 5.16,
+        flgOD: 0.178, flgThk: 0.0223, bolts: 4, lrR: 0.095, mat: 'CS SCH40'
+      },
+      DN80: {
+        dn: 'DN80', nps: '3"', od: 0.0889, id: 0.0779, idSS: 0.0828, wtMm: 5.49, wtSS: 3.05,
+        flgOD: 0.191, flgThk: 0.0239, bolts: 4, lrR: 0.114, mat: 'CS SCH40'
+      },
+      DN80_SS10S: {
+        dn: 'DN80', nps: '3"', od: 0.0889, id: 0.0828, wtMm: 3.05,
+        flgOD: 0.191, flgThk: 0.0239, bolts: 4, lrR: 0.114, mat: 'SS316L SCH10S'
+      },
+      DN100: {
+        dn: 'DN100', nps: '4"', od: 0.1143, id: 0.1023, wtMm: 6.02,
+        flgOD: 0.229, flgThk: 0.0239, bolts: 8, lrR: 0.152, mat: 'CS SCH40'
+      },
+      DN150: {
+        dn: 'DN150', nps: '6"', od: 0.1683, id: 0.1541, wtMm: 7.11,
+        flgOD: 0.279, flgThk: 0.0254, bolts: 8, lrR: 0.229, mat: 'CS SCH40'
+      },
+      DN150_SS40S: {
+        dn: 'DN150', nps: '6"', od: 0.1683, id: 0.1541, wtMm: 7.11,
+        flgOD: 0.279, flgThk: 0.0254, bolts: 8, lrR: 0.229, mat: 'SS316L SCH40S'
+      },
+      DN200: {
+        dn: 'DN200', nps: '8"', od: 0.2191, id: 0.2027, wtMm: 8.18,
+        flgOD: 0.343, flgThk: 0.0286, bolts: 8, lrR: 0.305, mat: 'CS SCH40'
+      },
+      DN200_SS40S: {
+        dn: 'DN200', nps: '8"', od: 0.2191, id: 0.2027, wtMm: 8.18,
+        flgOD: 0.343, flgThk: 0.0286, bolts: 8, lrR: 0.305, mat: 'SS316L SCH40S'
+      },
+      DN250: {
+        dn: 'DN250', nps: '10"', od: 0.2730, id: 0.2545, wtMm: 9.27,
+        flgOD: 0.406, flgThk: 0.0302, bolts: 12, lrR: 0.381, mat: 'CS SCH40'
+      }
+    };
+
+    const LINE_LIST = [
+      { lineNo: '4"-RW-1001-CS150', service: 'River Intake Pump Suction', dn: 'DN100 / 4"', odWt: '114.3 × 6.02', std: 'ASME B36.10M / CS SCH40', q: '40.0', v: '1.35', flg: 'CL150 (8B)', target: [-12.6, 0.72, -1.05] },
+      { lineNo: '3"-RW-1002-CS150', service: 'Intake Pump Discharge', dn: 'DN80 / 3"', odWt: '88.9 × 5.49', std: 'ASME B36.10M / CS SCH40', q: '40.0', v: '2.33', flg: 'CL150 (4B)', target: [-10.5, 1.45, -1.05] },
+      { lineNo: '6"-RW-1003-CS150', service: 'Outer Intake Header (P1-2 / P7-8)', dn: 'DN150 / 6"', odWt: '168.3 × 7.11', std: 'ASME B36.10M / CS SCH40', q: '80.0', v: '1.19', flg: 'CL150 (8B)', target: [-8.6, 2.0, -5.8] },
+      { lineNo: '8"-RW-1003-CS150', service: 'Inner Intake Header (P3-4 / P5-6)', dn: 'DN200 / 8"', odWt: '219.1 × 8.18', std: 'ASME B36.10M / CS SCH40', q: '120–160', v: '1.03–1.38', flg: 'CL150 (8B)', target: [-8.6, 2.0, -2.0] },
+      { lineNo: '10"-RW-1004-CS150', service: 'Central Intake Header → Dossing', dn: 'DN250 / 10"', odWt: '273.0 × 9.27', std: 'ASME B36.10M / CS SCH40', q: '240.0', v: '1.31', flg: 'CL150 (12B)', target: [-7.2, 2.0, 0.0] },
+      { lineNo: '6"-DW-1005-SS150', service: 'Dirty Water → Dossing Downcomer', dn: 'DN150 / 6"', odWt: '168.3 × 7.11', std: 'ASME B36.19M / SS316L', q: '100–120', v: '1.50–1.79', flg: 'CL150 (8B)', target: [-4.5, 4.1, 0.0] },
+      { lineNo: '10"-FW-1006-CS150', service: 'Dossing → Sedimen Clarifier Feed', dn: 'DN250 / 10"', odWt: '273.0 × 9.27', std: 'ASME B36.10M / CS SCH40', q: '240.0', v: '1.31', flg: 'CL150 (12B)', target: [-2.1, 3.0, 0.0] },
+      { lineNo: '6"-SL-1007-CS150', service: 'Clarifier Sludge Blowdown (2% Slope)', dn: 'DN150 / 6"', odWt: '168.3 × 7.11', std: 'ASME B36.10M / CS SCH40', q: '—', v: 'Gravity 2%', flg: 'CL150 (8B)', target: [0.5, 2.1, 1.4] },
+      { lineNo: '8"-SW-1008-CS150', service: 'Settled Water / Series Filters → Res.', dn: 'DN200 / 8"', odWt: '219.1 × 8.18', std: 'ASME B36.10M / CS SCH40', q: '240.0', v: '2.07', flg: 'CL150 (8B)', target: [8.8, 3.4, 0.0] },
+      { lineNo: '10"-CW-1009-CS150', service: 'Reservoir → Backwash Suction Header', dn: 'DN250 / 10"', odWt: '273.0 × 9.27', std: 'ASME B36.10M / CS SCH40', q: '240.0', v: '1.31', flg: 'CL150 (12B)', target: [12.5, 0.65, 5.8] },
+      { lineNo: '8"-BW-1010-CS150', service: 'Backwash Pump Suction Branch', dn: 'DN200 / 8"', odWt: '219.1 × 8.18', std: 'ASME B36.10M / CS SCH40', q: '120.0', v: '1.03', flg: 'CL150 (8B)', target: [6.2, 0.65, 4.9] },
+      { lineNo: '6"-BW-1011-CS150', service: 'Backwash Pump Main Discharge', dn: 'DN150 / 6"', odWt: '168.3 × 7.11', std: 'ASME B36.10M / CS SCH40', q: '120.0', v: '1.79', flg: 'CL150 (8B)', target: [6.2, 1.55, 3.2] },
+      { lineNo: '4"-BW-1012-CS150', service: 'Backwash Branch → Filter 1..4', dn: 'DN100 / 4"', odWt: '114.3 × 6.02', std: 'ASME B36.10M / CS SCH40', q: '60.0', v: '2.03', flg: 'CL150 (8B)', target: [6.2, 1.75, 0.8] },
+      { lineNo: '6"/8"-BR-1013-SS150', service: 'Overhead BW Return (1% Slope → DW)', dn: 'DN150→DN200', odWt: '168.3→219.1', std: 'ASME B36.19M / SS316L', q: '60–120', v: '0.90–1.05', flg: 'CL150 (8B)', target: [4.5, 7.6, 0.0] },
+      { lineNo: '3"/2"-AS-1014-SS10S', service: 'Air Scour (Anti-Siphon Gooseneck)', dn: 'DN80→DN50', odWt: '88.9→60.3', std: 'ASME B36.19M / SS10S', q: 'Air', v: 'Loop +1.2m', flg: 'CL150 (4B)', target: [8.0, 5.2, 2.2] },
+      { lineNo: '1"-AI-1015-SS150', service: 'Analytical Sample Tubing', dn: 'DN25 / 1"', odWt: '33.4 × 3.38', std: 'ASME B36.19M / SS316L', q: 'Sample', v: '< 1.0', flg: 'CL150 (4B)', target: [15.5, 1.4, 3.5] }
+    ];
+
+    /* =========================================================================
+     * 2. MONOCHROME PALETTES & RENDER-ON-DEMAND ENGINE
+     * ========================================================================= */
+    const PALETTES = {
+      model: {
+        bg: 0x1a1e23, concrete: 0x525860, steel: 0x616872, vessel: 0x8a919a,
+        pump: 0x767d87, motor: 0x5a616a, piping: 0xaab1b9, inst: 0xc2c8cf,
+        access: 0x9299a2, water: 0x656c75, sludge: 0x3b4047,
+        edge: 0x111519, edgeOpacity: 0.62, sigLine: 0xbac0c7,
+        gridMajor: 0x3c434c, gridMinor: 0x282d34, selected: 0xffffff
+      },
+      paper: {
+        bg: 0xf4f5f7, concrete: 0xb9bfc7, steel: 0x9aa1aa, vessel: 0xd0d5db,
+        pump: 0xa8afb7, motor: 0x8d949d, piping: 0xdce0e5, inst: 0xc7cdd3,
+        access: 0x8c939c, water: 0xb9c0c7, sludge: 0x7c838c,
+        edge: 0x1a1e23, edgeOpacity: 0.72, sigLine: 0x383e45,
+        gridMajor: 0xc4cad1, gridMinor: 0xdfe3e8, selected: 0x22262b
+      },
+      hidden: {
+        bg: 0xf5f6f7, concrete: 0xf5f6f7, steel: 0xf5f6f7, vessel: 0xf5f6f7,
+        pump: 0xf5f6f7, motor: 0xf5f6f7, piping: 0xf5f6f7, inst: 0xf5f6f7,
+        access: 0xf5f6f7, water: 0xeaebed, sludge: 0xdce0e4,
+        edge: 0x161a1e, edgeOpacity: 0.82, sigLine: 0x24292e,
+        gridMajor: 0xd0d5da, gridMinor: 0xe8ebee, selected: 0x000000
+      }
+    };
+
+    const state = {
+      mode: 'model',
+      ortho: false,
+      sectionCut: false,
+      labels: true,
+      hudVisible: true
+    };
+
+    const embed = window.frameElement;
+    const laptopStage = embed?.closest('.laptop-pin');
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(PALETTES.model.bg);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'default'
+    });
+    function sizeRenderer(w, h) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1_250_000 / Math.max(1, w * h))));
+      renderer.setSize(w, h);
+    }
+    sizeRenderer(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = false;
+    renderer.localClippingEnabled = true;
+    renderer.toneMapping = THREE.NoToneMapping;
+    container.appendChild(renderer.domElement);
+
+    const aspect = window.innerWidth / window.innerHeight;
+    const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.08, 260);
+    perspCam.position.set(16, 13, 30);
+
+    const frustumSize = 26;
+    const orthoCam = new THREE.OrthographicCamera(
+      (-frustumSize * aspect) / 2, (frustumSize * aspect) / 2,
+      frustumSize / 2, -frustumSize / 2,
+      0.08, 260
+    );
+    orthoCam.position.copy(perspCam.position);
+
+    let activeCamera = perspCam;
+    let controls = createControls(activeCamera);
+
+    function createControls(cam) {
+      const c = new OrbitControls(cam, renderer.domElement);
+      c.enableDamping = false;
+      c.target.set(1.5, 2.8, 0.4);
+      c.maxPolarAngle = Math.PI / 2 - 0.015;
+      c.minDistance = 0.8;
+      c.maxDistance = 95;
+      c.update();
+      c.addEventListener('change', () => {
+        if (activeCamera.position.y < 0.15) activeCamera.position.y = 0.15;
+        requestRender();
+      });
+      return c;
+    }
+
+    // Lightweight CAD monochrome lighting (no shadow maps)
+    scene.add(new THREE.AmbientLight(0xd8dde2, 0.35));
+    scene.add(new THREE.HemisphereLight(0xf0f2f4, 0x353a40, 0.72));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    keyLight.position.set(22, 34, 26);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xd0d6dc, 0.42);
+    fillLight.position.set(-22, 18, -20);
+    scene.add(fillLight);
+
+    const sectionClipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.01);
+
+    /* =========================================================================
+     * 3. MATERIALS, LAYERS, REGISTRY & HELPERS
+     * ========================================================================= */
+    const matEdge = new THREE.LineBasicMaterial({
+      color: PALETTES.model.edge, transparent: true, opacity: PALETTES.model.edgeOpacity
+    });
+    const matSigDashed = new THREE.LineDashedMaterial({
+      color: PALETTES.model.sigLine, dashSize: 0.35, gapSize: 0.2
+    });
+    const matGasket = new THREE.MeshBasicMaterial({ color: 0x161a1e });
+
+    const mats = {
+      concrete: new THREE.MeshStandardMaterial({ color: PALETTES.model.concrete, roughness: 0.90, metalness: 0.03 }),
+      steel: new THREE.MeshStandardMaterial({ color: PALETTES.model.steel, roughness: 0.62, metalness: 0.22 }),
+      vessel: new THREE.MeshStandardMaterial({ color: PALETTES.model.vessel, roughness: 0.56, metalness: 0.20 }),
+      vesselCut: new THREE.MeshStandardMaterial({
+        color: PALETTES.model.vessel, roughness: 0.56, metalness: 0.20,
+        side: THREE.DoubleSide, clippingPlanes: []
+      }),
+      pump: new THREE.MeshStandardMaterial({ color: PALETTES.model.pump, roughness: 0.54, metalness: 0.28 }),
+      motor: new THREE.MeshStandardMaterial({ color: PALETTES.model.motor, roughness: 0.58, metalness: 0.24 }),
+      piping: new THREE.MeshStandardMaterial({ color: PALETTES.model.piping, roughness: 0.48, metalness: 0.32 }),
+      inst: new THREE.MeshStandardMaterial({ color: PALETTES.model.inst, roughness: 0.50, metalness: 0.18 }),
+      access: new THREE.MeshStandardMaterial({ color: PALETTES.model.access, roughness: 0.58, metalness: 0.22 }),
+      water: new THREE.MeshStandardMaterial({ color: PALETTES.model.water, roughness: 0.60, metalness: 0.05 }),
+      sludge: new THREE.MeshStandardMaterial({ color: PALETTES.model.sludge, roughness: 0.90, metalness: 0.02 }),
+      highlight: new THREE.MeshStandardMaterial({ color: PALETTES.model.selected, roughness: 0.40, metalness: 0.05 })
+    };
+
+    const layerGroups = {
+      'Civil / Foundations': new THREE.Group(),
+      'Structures / Pipe Rack': new THREE.Group(),
+      'Equipment / Tanks': new THREE.Group(),
+      'Centrifugal Pumps / Blowers': new THREE.Group(),
+      'Piping (True OD)': new THREE.Group(),
+      'Valves / Reducers / Flanges': new THREE.Group(),
+      'Instruments & Tubing': new THREE.Group(),
+      'Electrical Signal Lines': new THREE.Group(),
+      'Tag Labels': new THREE.Group()
+    };
+    const waterPlant = new THREE.Group();
+    waterPlant.add(...Object.values(layerGroups));
+    scene.add(waterPlant);
+
+    const internalSectionObjects = [];
+    const pickableMeshes = [];
+    const equipmentDataMap = new Map();
+    const lineMeshesMap = new Map();
+
+    function addEdges(mesh, threshold = 24) {
+      if (!mesh.geometry) return;
+      const line = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, threshold), matEdge);
+      line.renderOrder = 2;
+      mesh.add(line);
+      return line;
+    }
+
+    function registerPickable(mesh, tag, lineNo = null) {
+      mesh.userData.eqTag = tag;
+      mesh.userData.origMat = mesh.material;
+      pickableMeshes.push(mesh);
+      if (lineNo) {
+        if (!lineMeshesMap.has(lineNo)) lineMeshesMap.set(lineNo, []);
+        lineMeshesMap.get(lineNo).push(mesh);
+      }
+    }
+
+    function addMesh(parent, geo, mat, opts = {}) {
+      const m = new THREE.Mesh(geo, mat);
+      if (opts.pos) m.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
+      if (opts.rot) m.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
+      if (opts.edges !== false) addEdges(m, opts.edgeThreshold ?? 26);
+      if (opts.tag) registerPickable(m, opts.tag, opts.lineNo || null);
+      parent.add(m);
+      return m;
+    }
+
+    function registerMeta(tag, meta) {
+      equipmentDataMap.set(tag, meta);
+    }
+
+    // Contact shadow plane (no shadow maps)
+    const contactShadowMat = (() => {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+      g.addColorStop(0, 'rgba(0,0,0,0.40)');
+      g.addColorStop(0.65, 'rgba(0,0,0,0.16)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
+    })();
+
+    function addContactShadow(x, z, w, d, y = 0.006, parent = layerGroups['Civil / Foundations']) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), contactShadowMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      parent.add(m);
+    }
+
+    function createLabelSprite(text, x, y, z, scale = 0.9) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 52;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(22,26,31,0.88)';
+      ctx.strokeStyle = '#c2c8cf';
+      ctx.lineWidth = 3;
+      ctx.fillRect(4, 4, 248, 44);
+      ctx.strokeRect(4, 4, 248, 44);
+      ctx.font = 'bold 24px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#edf0f3';
+      ctx.fillText(text, 128, 27);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(c), transparent: true, depthTest: false
+      }));
+      spr.position.set(x, y, z);
+      spr.scale.set(1.85 * scale, 0.38 * scale, 1);
+      spr.renderOrder = 10;
+      layerGroups['Tag Labels'].add(spr);
+      return spr;
+    }
+
+    function createGaugeFace(title, value, isLCD = false) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      if (isLCD) {
+        ctx.fillStyle = '#262b30';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = '#cfd4da';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(6, 6, 116, 116);
+        ctx.fillStyle = '#9aa2ab';
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, 64, 42);
+        ctx.fillStyle = '#eef1f4';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText(value, 64, 84);
+      } else {
+        ctx.fillStyle = '#e6eaee';
+        ctx.beginPath(); ctx.arc(64, 64, 62, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1b1f24'; ctx.lineWidth = 5; ctx.stroke();
+        for (let i = 0; i <= 8; i++) {
+          const a = Math.PI * 0.75 + (i / 8) * Math.PI * 1.5;
+          ctx.beginPath();
+          ctx.moveTo(64 + Math.cos(a) * 44, 64 + Math.sin(a) * 44);
+          ctx.lineTo(64 + Math.cos(a) * 54, 64 + Math.sin(a) * 54);
+          ctx.lineWidth = 3; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(64 + 34, 64 - 22); ctx.lineWidth = 4; ctx.stroke();
+        ctx.fillStyle = '#1b1f24'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(title, 64, 98);
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createChartTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#24292e'; ctx.fillRect(0, 0, 256, 160);
+      ctx.strokeStyle = '#4e555e'; ctx.lineWidth = 1;
+      for (let x = 20; x < 240; x += 22) { ctx.beginPath(); ctx.moveTo(x, 16); ctx.lineTo(x, 144); ctx.stroke(); }
+      for (let y = 16; y <= 144; y += 21) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(240, y); ctx.stroke(); }
+      ctx.strokeStyle = '#eef1f4'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(20, 96); ctx.lineTo(80, 74); ctx.lineTo(150, 82); ctx.lineTo(235, 58); ctx.stroke();
+      ctx.strokeStyle = '#9aa2ab'; ctx.beginPath(); ctx.moveTo(20, 118); ctx.lineTo(95, 112); ctx.lineTo(175, 102); ctx.lineTo(235, 95); ctx.stroke();
+      ctx.fillStyle = '#d4d9df'; ctx.font = 'bold 12px monospace'; ctx.fillText('DR-01 TREND RECORDER', 22, 12);
+      return new THREE.CanvasTexture(c);
+    }
+
+    /* =========================================================================
+     * 4. DEDICATED ASME / ISO REUSABLE PIPING BUILDERS
+     * ========================================================================= */
+    const UP = new THREE.Vector3(0, 1, 0);
+
+    function orientToDir(obj, dirVec) {
+      const d = dirVec.clone().normalize();
+      obj.quaternion.setFromUnitVectors(UP, d);
+    }
+
+    // 4.1 ASME B16.5 Class 150 Mated Flange Pair with exact bolt count (4, 8, or 12)
+    function buildFlangePair(pos, dir, specKey, meta = null) {
+      const spec = PIPE_SPECS[specKey];
+      if (!spec) return;
+      const g = new THREE.Group();
+      const vPos = pos instanceof THREE.Vector3 ? pos : new THREE.Vector3(...pos);
+      const vDir = dir instanceof THREE.Vector3 ? dir : new THREE.Vector3(...dir);
+      g.position.copy(vPos);
+      orientToDir(g, vDir);
+
+      const fR = spec.flgOD / 2;
+      const thk = spec.flgThk;
+      const gap = 0.004;
+      const tag = meta ? meta.lineNo : null;
+
+      // Two mated raised-face flange discs + dark gasket gap
+      addMesh(g, new THREE.CylinderGeometry(fR, fR, thk, 20), mats.piping, {
+        pos: [0, -(thk + gap) / 2, 0], tag, lineNo: tag, edgeThreshold: 32
+      });
+      addMesh(g, new THREE.CylinderGeometry(fR, fR, thk, 20), mats.piping, {
+        pos: [0, (thk + gap) / 2, 0], tag, lineNo: tag, edgeThreshold: 32
+      });
+      addMesh(g, new THREE.CylinderGeometry(spec.od * 0.56, spec.od * 0.56, gap, 16), matGasket, {
+        pos: [0, 0, 0], edges: false
+      });
+
+      // Exact hex bolt circle (~0.80 * flgOD)
+      const bcR = spec.flgOD * 0.40;
+      const boltR = Math.max(0.006, Math.min(0.013, spec.flgOD * 0.032));
+      const boltLen = thk * 2 + gap + 0.022;
+      for (let i = 0; i < spec.bolts; i++) {
+        const a = (i / spec.bolts) * Math.PI * 2;
+        addMesh(g, new THREE.CylinderGeometry(boltR, boltR, boltLen, 6), mats.steel, {
+          pos: [Math.cos(a) * bcR, 0, Math.sin(a) * bcR], edges: false, tag, lineNo: tag
+        });
+      }
+
+      layerGroups['Valves / Reducers / Flanges'].add(g);
+      return g;
+    }
+
+    // 4.2 True ASME B16.9 Long Radius Pipe Line Builder (with tangent weld seams & end flanges)
+    function buildPipeLine(waypoints, specKey, meta = {}) {
+      const spec = PIPE_SPECS[specKey];
+      const r = spec.od / 2;
+      const lrR = spec.lrR;
+      const lineNo = meta.lineNo || specKey;
+      const pts = waypoints.map((p) => (p instanceof THREE.Vector3 ? p.clone() : new THREE.Vector3(...p)));
+
+      if (meta.lineNo && !equipmentDataMap.has(lineNo)) {
+        registerMeta(lineNo, {
+          name: meta.service || 'Process Pipe Line',
+          cat: 'ASME B36.10M / B36.19M Piping',
+          std: spec.mat,
+          nps: `${spec.dn} (${spec.nps})`,
+          dim: `OD ${(spec.od * 1000).toFixed(1)} mm × WT ${spec.wtMm} mm`,
+          flange: `ASME B16.5 CL150 (${spec.bolts} bolts)`,
+          flow: meta.q || '—',
+          vel: meta.v || '—',
+          note: meta.note || 'Long Radius Elbow R = 1.5 × NPS'
+        });
+      }
+
+      const drawStraight = (a, b) => {
+        const dir = new THREE.Vector3().subVectors(b, a);
+        const len = dir.length();
+        if (len < 0.005) return;
+        const m = addMesh(layerGroups['Piping (True OD)'],
+          new THREE.CylinderGeometry(r, r, len, 18),
+          mats.piping, { tag: lineNo, lineNo, edgeThreshold: 38 }
+        );
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        orientToDir(m, dir);
+      };
+
+      const addWeldSeam = (pos, dir) => {
+        const collar = addMesh(layerGroups['Piping (True OD)'],
+          new THREE.CylinderGeometry(r * 1.045, r * 1.045, 0.012, 18),
+          mats.steel, { edges: false, tag: lineNo, lineNo }
+        );
+        collar.position.copy(pos);
+        orientToDir(collar, dir);
+      };
+
+      if (pts.length === 2) {
+        drawStraight(pts[0], pts[1]);
+        const d = new THREE.Vector3().subVectors(pts[1], pts[0]);
+        if (meta.flangeStart !== false) buildFlangePair(pts[0], d, specKey, { lineNo });
+        if (meta.flangeEnd !== false) buildFlangePair(pts[1], d, specKey, { lineNo });
+        return;
+      }
+
+      let cursor = pts[0].clone();
+      if (meta.flangeStart !== false) {
+        buildFlangePair(pts[0], new THREE.Vector3().subVectors(pts[1], pts[0]), specKey, { lineNo });
+      }
+
+      for (let i = 1; i < pts.length - 1; i++) {
+        const pPrev = pts[i - 1];
+        const pCurr = pts[i];
+        const pNext = pts[i + 1];
+        const vIn = new THREE.Vector3().subVectors(pCurr, pPrev);
+        const vOut = new THREE.Vector3().subVectors(pNext, pCurr);
+        const lIn = vIn.length();
+        const lOut = vOut.length();
+        if (lIn < 0.01 || lOut < 0.01) continue;
+
+        const dIn = vIn.clone().normalize();
+        const dOut = vOut.clone().normalize();
+        const dot = THREE.MathUtils.clamp(dIn.dot(dOut), -0.999, 0.999);
+        const turnAngle = Math.acos(dot);
+
+        if (turnAngle < 0.05) {
+          drawStraight(cursor, pCurr);
+          cursor = pCurr.clone();
+          continue;
+        }
+
+        // Clamp bend radius safely if segment is short
+        const maxT = Math.min(lIn * 0.45, lOut * 0.45);
+        const effT = Math.min(lrR * Math.tan(turnAngle / 2), maxT);
+        const t1 = pCurr.clone().addScaledVector(dIn, -effT);
+        const t2 = pCurr.clone().addScaledVector(dOut, effT);
+
+        drawStraight(cursor, t1);
+        addWeldSeam(t1, dIn);
+
+        // Smooth circular/quadratic arc elbow matching ASME B16.9 Long Radius
+        const curve = new THREE.QuadraticBezierCurve3(t1, pCurr, t2);
+        const elbowMesh = addMesh(
+          layerGroups['Piping (True OD)'],
+          new THREE.TubeGeometry(curve, 14, r, 16, false),
+          mats.piping,
+          { tag: lineNo, lineNo, edgeThreshold: 38 }
+        );
+        elbowMesh.userData.eqTag = lineNo;
+        addWeldSeam(t2, dOut);
+        cursor = t2.clone();
+      }
+
+      const pLast = pts[pts.length - 1];
+      drawStraight(cursor, pLast);
+      if (meta.flangeEnd !== false) {
+        buildFlangePair(pLast, new THREE.Vector3().subVectors(pLast, pts[pts.length - 2]), specKey, { lineNo });
+      }
+    }
+
+    // 4.3 Eccentric Reducer FLAT-ON-TOP (custom lofted BufferGeometry)
+    // Strictly preserves y_top_big === y_top_small to prevent air pockets in pump suction!
+    function buildEccentricReducerFlatOnTop(startPos, dir, bigSpecKey, smallSpecKey, length = 0.28, meta = {}) {
+      const big = PIPE_SPECS[bigSpecKey];
+      const small = PIPE_SPECS[smallSpecKey];
+      const rB = big.od / 2;
+      const rS = small.od / 2;
+      const segs = 24;
+      const lineNo = meta.lineNo || `${big.dn}x${small.dn}-ER`;
+
+      const vStart = startPos instanceof THREE.Vector3 ? startPos.clone() : new THREE.Vector3(...startPos);
+      const vDir = (dir instanceof THREE.Vector3 ? dir.clone() : new THREE.Vector3(...dir)).normalize();
+
+      // Local frame where +X is flow direction, +Y is strictly world UP
+      const side = new THREE.Vector3().crossVectors(UP, vDir).normalize();
+      if (side.lengthSq() < 0.001) side.set(0, 0, 1);
+      const localUp = new THREE.Vector3().crossVectors(vDir, side).normalize();
+
+      const dyCenter = rB - rS; // Small centerline is HIGHER so TOP edge is strictly FLAT
+      const positions = [];
+      const indices = [];
+
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const c = Math.cos(a), s = Math.sin(a);
+        // Start ring (big)
+        const p0 = vStart.clone()
+          .addScaledVector(side, c * rB)
+          .addScaledVector(localUp, s * rB);
+        // End ring (small, shifted up by rB - rS)
+        const p1 = vStart.clone()
+          .addScaledVector(vDir, length)
+          .addScaledVector(side, c * rS)
+          .addScaledVector(localUp, dyCenter + s * rS);
+        positions.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z);
+      }
+
+      for (let i = 0; i < segs; i++) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        indices.push(a, c, b, b, c, d);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const g = new THREE.Group();
+      const mesh = addMesh(g, geo, mats.piping, { tag: lineNo, lineNo, edgeThreshold: 26 });
+
+      // Crisp flat-top reference line for visual audit
+      const topA = vStart.clone().addScaledVector(localUp, rB + 0.004);
+      const topB = vStart.clone().addScaledVector(vDir, length).addScaledVector(localUp, rB + 0.004);
+      const topLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([topA, topB]), matEdge);
+      g.add(topLine);
+
+      // Mated Class 150 flanges on both ends
+      buildFlangePair(vStart, vDir, bigSpecKey, { lineNo });
+      const endCenter = vStart.clone().addScaledVector(vDir, length).addScaledVector(localUp, dyCenter);
+      buildFlangePair(endCenter, vDir, smallSpecKey, { lineNo });
+
+      if (!equipmentDataMap.has(lineNo)) {
+        registerMeta(lineNo, {
+          name: `Eccentric Reducer (FLAT-ON-TOP) ${big.dn}×${small.dn}`,
+          cat: 'ASME B16.9 Pump Suction Fitting',
+          std: `${big.mat} | FLAT-ON-TOP`,
+          nps: `${big.nps} × ${small.nps}`,
+          dim: `OD ${(big.od * 1000).toFixed(1)} → ${(small.od * 1000).toFixed(1)} mm`,
+          flange: `CL150 (${big.bolts}B / ${small.bolts}B)`,
+          flow: meta.q || '—',
+          vel: meta.v || '—',
+          note: 'Top elevation flat to eliminate trapped air pockets / cavitation'
+        });
+      }
+
+      layerGroups['Valves / Reducers / Flanges'].add(g);
+      return endCenter;
+    }
+
+    // 4.4 Concentric Reducer / Increaser
+    function buildConcentricReducer(startPos, dir, specA, specB, length = 0.28, meta = {}) {
+      const a = PIPE_SPECS[specA];
+      const b = PIPE_SPECS[specB];
+      const vStart = startPos instanceof THREE.Vector3 ? startPos.clone() : new THREE.Vector3(...startPos);
+      const vDir = (dir instanceof THREE.Vector3 ? dir.clone() : new THREE.Vector3(...dir)).normalize();
+      const vEnd = vStart.clone().addScaledVector(vDir, length);
+      const lineNo = meta.lineNo || `${a.dn}x${b.dn}-CR`;
+
+      const m = addMesh(
+        layerGroups['Valves / Reducers / Flanges'],
+        new THREE.CylinderGeometry(b.od / 2, a.od / 2, length, 20),
+        mats.piping,
+        { tag: lineNo, lineNo, edgeThreshold: 30 }
+      );
+      m.position.copy(vStart).add(vEnd).multiplyScalar(0.5);
+      orientToDir(m, vDir);
+
+      buildFlangePair(vStart, vDir, specA, { lineNo });
+      buildFlangePair(vEnd, vDir, specB, { lineNo });
+      return vEnd;
+    }
+
+    // 4.5 Face-to-Face Industrial Valves (gate, check, knife_gate, butterfly, strainer)
+    function buildValve(pos, dir, specKey, type = 'gate', meta = {}) {
+      const spec = PIPE_SPECS[specKey];
+      const r = spec.od / 2;
+      const vPos = pos instanceof THREE.Vector3 ? pos.clone() : new THREE.Vector3(...pos);
+      const vDir = (dir instanceof THREE.Vector3 ? dir.clone() : new THREE.Vector3(...dir)).normalize();
+      const lineNo = meta.lineNo || `${type.toUpperCase()}-${spec.dn}`;
+      const g = new THREE.Group();
+      g.position.copy(vPos);
+      orientToDir(g, vDir);
+
+      const f2f = type === 'butterfly' ? Math.max(0.08, spec.od * 0.65)
+                : type === 'knife_gate' ? Math.max(0.09, spec.od * 0.72)
+                : Math.max(0.22, spec.od * 1.9);
+
+      // Valve body + end flanges
+      if (type === 'gate') {
+        addMesh(g, new THREE.CylinderGeometry(r * 1.45, r * 1.45, f2f, 16), mats.piping, { tag: lineNo, lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, -f2f / 2), vDir, specKey, { lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, f2f / 2), vDir, specKey, { lineNo });
+        // Bonnet + yoke + rising stem + spoked handwheel
+        addMesh(g, new THREE.CylinderGeometry(r * 0.58, r * 0.85, r * 2.1, 12), mats.steel, { pos: [0, 0, r * 1.6], rot: [Math.PI / 2, 0, 0], tag: lineNo, lineNo });
+        addMesh(g, new THREE.CylinderGeometry(0.016, 0.016, r * 2.4, 8), mats.access, { pos: [0, 0, r * 3.0], rot: [Math.PI / 2, 0, 0], tag: lineNo, lineNo });
+        const hwR = Math.max(0.11, r * 1.65);
+        addMesh(g, new THREE.TorusGeometry(hwR, 0.015, 8, 18), mats.access, { pos: [0, 0, r * 3.85], tag: lineNo, lineNo });
+      } else if (type === 'check') {
+        addMesh(g, new THREE.CylinderGeometry(r * 1.42, r * 1.42, f2f, 16), mats.piping, { tag: lineNo, lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, -f2f / 2), vDir, specKey, { lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, f2f / 2), vDir, specKey, { lineNo });
+        // Bolted swing cover cap + flow arrow rib
+        addMesh(g, new THREE.BoxGeometry(r * 1.35, f2f * 0.65, r * 0.9), mats.steel, { pos: [0, 0, r * 1.25], tag: lineNo, lineNo });
+      } else if (type === 'knife_gate') {
+        // Flat rectangular wafer housing for sludge line + tall rising stem
+        addMesh(g, new THREE.BoxGeometry(r * 2.8, f2f, r * 3.6), mats.steel, { pos: [0, 0, r * 0.55], tag: lineNo, lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, -f2f / 2), vDir, specKey, { lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, f2f / 2), vDir, specKey, { lineNo });
+        addMesh(g, new THREE.CylinderGeometry(0.018, 0.018, r * 3.8, 8), mats.access, { pos: [0, 0, r * 3.2], rot: [Math.PI / 2, 0, 0], tag: lineNo, lineNo });
+        addMesh(g, new THREE.TorusGeometry(0.16, 0.018, 8, 18), mats.access, { pos: [0, 0, r * 4.9], tag: lineNo, lineNo });
+      } else if (type === 'butterfly') {
+        addMesh(g, new THREE.CylinderGeometry(r * 1.32, r * 1.32, f2f, 18), mats.piping, { tag: lineNo, lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, -f2f / 2), vDir, specKey, { lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, f2f / 2), vDir, specKey, { lineNo });
+        addMesh(g, new THREE.CylinderGeometry(0.032, 0.032, r * 1.5, 10), mats.steel, { pos: [0, 0, r * 1.4], rot: [Math.PI / 2, 0, 0], tag: lineNo, lineNo });
+        addMesh(g, new THREE.BoxGeometry(0.18, 0.04, 0.04), mats.access, { pos: [0.08, 0, r * 2.1], tag: lineNo, lineNo });
+      } else if (type === 'strainer') {
+        addMesh(g, new THREE.CylinderGeometry(r * 1.35, r * 1.35, f2f, 16), mats.piping, { tag: lineNo, lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, -f2f / 2), vDir, specKey, { lineNo });
+        buildFlangePair(vPos.clone().addScaledVector(vDir, f2f / 2), vDir, specKey, { lineNo });
+        // Angled Y-leg with blind blowdown flange
+        addMesh(g, new THREE.CylinderGeometry(r * 0.95, r * 0.95, f2f * 0.88, 14), mats.steel, {
+          pos: [0, -0.06, -r * 1.65], rot: [0.85, 0, 0], tag: lineNo, lineNo
+        });
+      }
+
+      layerGroups['Valves / Reducers / Flanges'].add(g);
+      return g;
+    }
+
+    // 4.6 Grounded Pipe Support Pedestal + Steel Stanchion + U-Bolt Cradle
+    function buildPipeSupport(x, z, pipeCenterY, groundY, specKey) {
+      const spec = PIPE_SPECS[specKey];
+      const pipeBottomY = pipeCenterY - spec.od / 2;
+      const h = pipeBottomY - groundY;
+      if (h < 0.08) return;
+      const g = new THREE.Group();
+      const pedH = Math.min(0.18, h * 0.35);
+      // Concrete pedestal
+      addMesh(g, new THREE.BoxGeometry(0.28, pedH, 0.28), mats.concrete, { pos: [x, groundY + pedH / 2, z] });
+      // Steel vertical stanchion post
+      const postH = h - pedH;
+      if (postH > 0.04) {
+        addMesh(g, new THREE.BoxGeometry(0.08, postH, 0.08), mats.steel, { pos: [x, groundY + pedH + postH / 2, z] });
+      }
+      // Cradle saddle plate at exact bottom of pipe OD
+      addMesh(g, new THREE.BoxGeometry(Math.max(0.16, spec.od * 1.1), 0.03, Math.max(0.16, spec.od * 1.1)), mats.steel, { pos: [x, pipeBottomY - 0.015, z] });
+      layerGroups['Structures / Pipe Rack'].add(g);
+      return g;
+    }
+
+    /* =========================================================================
+     * 5. STEEL STRUCTURES, HANDRAILS, LADDERS & INSTRUMENTS
+     * ========================================================================= */
+    function addSteelColumn(parent, x, yBot, yTop, z, size = 0.18) {
+      const h = yTop - yBot;
+      addMesh(parent, new THREE.BoxGeometry(size, h, size), mats.steel, { pos: [x, yBot + h / 2, z] });
+      addMesh(parent, new THREE.BoxGeometry(size * 1.75, 0.045, size * 1.75), mats.steel, { pos: [x, yBot + 0.0225, z] });
+    }
+
+    function addHandrail(parent, a, b, height = 1.05) {
+      const vA = new THREE.Vector3(...a), vB = new THREE.Vector3(...b);
+      const posts = Math.max(2, Math.ceil(vA.distanceTo(vB) / 1.4) + 1);
+      for (let i = 0; i < posts; i++) {
+        const p = new THREE.Vector3().lerpVectors(vA, vB, i / (posts - 1));
+        const pm = addMesh(parent, new THREE.CylinderGeometry(0.018, 0.018, height, 6), mats.access, { pos: [p.x, p.y + height / 2, p.z], edges: false });
+      }
+      const len = vA.distanceTo(vB);
+      const dir = new THREE.Vector3().subVectors(vB, vA);
+      [height, height * 0.52, 0.06].forEach((hy, idx) => {
+        const m = addMesh(parent, new THREE.CylinderGeometry(idx === 2 ? 0.032 : 0.019, idx === 2 ? 0.032 : 0.019, len, 6), mats.access, { edges: false });
+        m.position.copy(vA).add(vB).multiplyScalar(0.5).setY(vA.y + hy);
+        orientToDir(m, dir);
+      });
+    }
+
+    function addCagedLadder(parent, x, yBot, yTop, z, dirZ = -1) {
+      const w = 0.42, h = yTop - yBot;
+      [-w / 2, w / 2].forEach((ox) => {
+        addMesh(parent, new THREE.BoxGeometry(0.035, h + 0.9, 0.035), mats.access, { pos: [x + ox, yBot + (h + 0.9) / 2, z] });
+      });
+      for (let y = yBot + 0.3; y <= yTop; y += 0.3) {
+        addMesh(parent, new THREE.CylinderGeometry(0.012, 0.012, w, 6), mats.access, { pos: [x, y, z], rot: [0, 0, Math.PI / 2], edges: false });
+      }
+      for (let y = yBot + 2.1; y <= yTop + 0.4; y += 0.9) {
+        addMesh(parent, new THREE.TorusGeometry(0.32, 0.013, 6, 14, Math.PI), mats.access, {
+          pos: [x, y, z + dirZ * 0.28], rot: [Math.PI / 2, 0, dirZ < 0 ? 0 : Math.PI]
+        });
+      }
+    }
+
+    function buildGauge(parent, pos, title = 'PI', siphon = false, tag = null) {
+      const g = new THREE.Group();
+      g.position.set(pos[0], pos[1], pos[2]);
+      if (siphon) addMesh(g, new THREE.TorusGeometry(0.042, 0.01, 6, 12), mats.piping, { pos: [0, -0.07, 0], edges: false, tag });
+      addMesh(g, new THREE.CylinderGeometry(0.014, 0.014, 0.12, 6), mats.steel, { pos: [0, -0.05, 0], edges: false, tag });
+      addMesh(g, new THREE.CylinderGeometry(0.075, 0.075, 0.036, 14), mats.inst, { pos: [0, 0.04, 0], rot: [Math.PI / 2, 0, 0], tag });
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.068, 14), new THREE.MeshBasicMaterial({ map: createGaugeFace(title, '', false) }));
+      face.position.set(0, 0.04, 0.02);
+      g.add(face);
+      parent.add(g);
+    }
+
+    function buildFlowTransmitter(pos, dir, specKey, tag) {
+      const spec = PIPE_SPECS[specKey];
+      const r = spec.od / 2;
+      const g = new THREE.Group();
+      g.position.set(pos[0], pos[1], pos[2]);
+      const vDir = new THREE.Vector3(...dir).normalize();
+      addMesh(g, new THREE.CylinderGeometry(r * 1.32, r * 1.32, 0.34, 16), mats.inst, {
+        rot: Math.abs(vDir.x) > 0.5 ? [0, 0, Math.PI / 2] : [0, 0, 0], tag
+      });
+      addMesh(g, new THREE.CylinderGeometry(0.028, 0.028, 0.22, 8), mats.steel, { pos: [0, r * 1.9, 0], tag });
+      addMesh(g, new THREE.BoxGeometry(0.22, 0.20, 0.16), mats.inst, { pos: [0, r * 2.9, 0], tag });
+      const lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.14), new THREE.MeshBasicMaterial({ map: createGaugeFace(tag, 'FLOW', true) }));
+      lcd.position.set(0, r * 2.9, 0.085);
+      g.add(lcd);
+      layerGroups['Instruments & Tubing'].add(g);
+    }
+
+    function addSignalLine(pts) {
+      const geo = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p)));
+      const l = new THREE.Line(geo, matSigDashed);
+      l.computeLineDistances();
+      layerGroups['Electrical Signal Lines'].add(l);
+    }
+
+    function buildEllipsoidalVesselGeo(radius, yBotTip, yBotTan, yTopTan, yTopTip, segs = 32) {
+      const pts = [];
+      const hBot = yBotTan - yBotTip;
+      const hTop = yTopTip - yTopTan;
+      for (let i = 0; i <= 12; i++) {
+        const t = (i / 12) * (Math.PI / 2);
+        pts.push(new THREE.Vector2(Math.max(Math.sin(t) * radius, 0.002), yBotTan - Math.cos(t) * hBot));
+      }
+      pts.push(new THREE.Vector2(radius, yTopTan));
+      for (let i = 1; i <= 12; i++) {
+        const t = (i / 12) * (Math.PI / 2);
+        pts.push(new THREE.Vector2(Math.max(Math.cos(t) * radius, 0.002), yTopTan + Math.sin(t) * hTop));
+      }
+      return new THREE.LatheGeometry(pts, segs);
+    }
+
+    /* =========================================================================
+     * 6. ISO 2858 / API 610 HORIZONTAL END-SUCTION CENTRIFUGAL PUMP
+     * ========================================================================= */
+    const sharedVoluteGeo = (() => {
+      const shape = new THREE.Shape();
+      for (let i = 0; i <= 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        const r = 0.19 + (i / 36) * 0.10;
+        if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.17, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2 });
+      geo.translate(0, 0, -0.085);
+      return geo;
+    })();
+
+    function createCentrifugalPump(tag, sc = 1.0, pos = [0, 0, 0], rotY = 0) {
+      const g = new THREE.Group();
+      const padH = 0.18;
+      // Housekeeping pad & steel skid
+      addMesh(g, new THREE.BoxGeometry(1.85 * sc, padH, 0.88 * sc), mats.concrete, { pos: [0, padH / 2, 0], tag });
+      addMesh(g, new THREE.BoxGeometry(1.68 * sc, 0.08, 0.72 * sc), mats.steel, { pos: [0, padH + 0.04, 0], tag });
+
+      const shaftY = padH + 0.44 * sc;
+      // Spiral volute casing + axial suction nozzle (-X) + top discharge nozzle (+Y)
+      const vol = addMesh(g, sharedVoluteGeo, mats.pump, { pos: [-0.46 * sc, shaftY, 0], rot: [0, Math.PI / 2, 0], tag, edgeThreshold: 32 });
+      vol.scale.set(sc, sc, sc);
+      addMesh(g, new THREE.CylinderGeometry(0.08 * sc, 0.08 * sc, 0.24 * sc, 16), mats.piping, { pos: [-0.66 * sc, shaftY, 0], rot: [0, 0, Math.PI / 2], tag });
+      addMesh(g, new THREE.CylinderGeometry(0.065 * sc, 0.065 * sc, 0.26 * sc, 14), mats.piping, { pos: [-0.46 * sc, shaftY + 0.30 * sc, 0.08 * sc], tag });
+
+      // Bearing housing with cooling fins, oil sight glass, breather cap
+      addMesh(g, new THREE.CylinderGeometry(0.12 * sc, 0.14 * sc, 0.36 * sc, 16), mats.pump, { pos: [-0.14 * sc, shaftY, 0], rot: [0, 0, Math.PI / 2], tag });
+      addMesh(g, new THREE.CylinderGeometry(0.032 * sc, 0.032 * sc, 0.03, 10), mats.inst, { pos: [-0.14 * sc, shaftY - 0.04 * sc, 0.13 * sc], rot: [Math.PI / 2, 0, 0], edges: false, tag });
+      addMesh(g, new THREE.CylinderGeometry(0.022 * sc, 0.022 * sc, 0.06 * sc, 8), mats.inst, { pos: [-0.14 * sc, shaftY + 0.15 * sc, 0], edges: false, tag });
+
+      // Coupling guard + Tachometer pickup (ST)
+      addMesh(g, new THREE.CylinderGeometry(0.095 * sc, 0.095 * sc, 0.22 * sc, 12), mats.access, { pos: [0.14 * sc, shaftY, 0], rot: [0, 0, Math.PI / 2], tag });
+      addMesh(g, new THREE.BoxGeometry(0.055, 0.09, 0.045), mats.inst, { pos: [0.14 * sc, shaftY + 0.12 * sc, 0.06 * sc], tag });
+
+      // 18-fin TEFC IEC motor + fan cowl + terminal box
+      const mx = 0.50 * sc;
+      addMesh(g, new THREE.CylinderGeometry(0.19 * sc, 0.19 * sc, 0.52 * sc, 18), mats.motor, { pos: [mx, shaftY, 0], rot: [0, 0, Math.PI / 2], tag });
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.42 * sc, 0.012, 0.035 * sc), mats.steel);
+        fin.position.set(mx, shaftY + Math.sin(a) * 0.198 * sc, Math.cos(a) * 0.198 * sc);
+        fin.rotation.x = -a;
+        g.add(fin);
+      }
+      addMesh(g, new THREE.CylinderGeometry(0.20 * sc, 0.20 * sc, 0.14 * sc, 18), mats.pump, { pos: [mx + 0.30 * sc, shaftY, 0], rot: [0, 0, Math.PI / 2], tag });
+      addMesh(g, new THREE.BoxGeometry(0.13 * sc, 0.12 * sc, 0.13 * sc), mats.steel, { pos: [mx - 0.04 * sc, shaftY + 0.23 * sc, 0], tag });
+
+      // Local Control Stanchion (LCS): HS, HM, TI
+      const lx = 0.06 * sc, lz = 0.54 * sc;
+      addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, 0.96, 6), mats.steel, { pos: [lx, 0.66, lz], edges: false, tag });
+      addMesh(g, new THREE.BoxGeometry(0.30, 0.36, 0.16), mats.inst, { pos: [lx, 1.18, lz], tag });
+      const hm = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.09), new THREE.MeshBasicMaterial({ map: createGaugeFace('HM', '001428 h', true) }));
+      hm.position.set(lx - 0.065, 1.25, lz + 0.085); g.add(hm);
+      const ti = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.09), new THREE.MeshBasicMaterial({ map: createGaugeFace('TI', '1450 RPM', true) }));
+      ti.position.set(lx + 0.07, 1.25, lz + 0.085); g.add(ti);
+      addMesh(g, new THREE.CylinderGeometry(0.026, 0.026, 0.03, 10), mats.steel, { pos: [lx, 1.10, lz + 0.09], rot: [Math.PI / 2, 0, 0], edges: false, tag });
+
+      g.position.set(pos[0], pos[1], pos[2]);
+      g.rotation.y = rotY;
+      layerGroups['Centrifugal Pumps / Blowers'].add(g);
+      return {
+        shaftY,
+        suctionNozzleWorld: new THREE.Vector3(-0.78 * sc, shaftY, 0).applyAxisAngle(UP, rotY).add(g.position),
+        dischargeNozzleWorld: new THREE.Vector3(-0.46 * sc, shaftY + 0.43 * sc, 0.08 * sc).applyAxisAngle(UP, rotY).add(g.position)
+      };
+    }
+
+    function createAirBlower(tag, pos) {
+      const g = new THREE.Group();
+      g.position.set(pos[0], pos[1], pos[2]);
+      addMesh(g, new THREE.BoxGeometry(1.1, 0.18, 0.72), mats.concrete, { pos: [0, 0.09, 0], tag });
+      addMesh(g, new THREE.BoxGeometry(0.96, 0.07, 0.62), mats.steel, { pos: [0, 0.215, 0], tag });
+      addMesh(g, new THREE.CylinderGeometry(0.14, 0.14, 0.34, 14), mats.inst, { pos: [-0.26, 0.68, 0], tag });
+      addMesh(g, new THREE.BoxGeometry(0.36, 0.32, 0.30), mats.pump, { pos: [-0.24, 0.40, 0], tag });
+      addMesh(g, new THREE.BoxGeometry(0.10, 0.28, 0.34), mats.access, { pos: [0.02, 0.40, 0], tag });
+      addMesh(g, new THREE.CylinderGeometry(0.15, 0.15, 0.38, 14), mats.motor, { pos: [0.26, 0.40, 0], rot: [0, 0, Math.PI / 2], tag });
+      buildGauge(g, [-0.24, 0.94, 0.14], 'PI', false, tag);
+      layerGroups['Centrifugal Pumps / Blowers'].add(g);
+    }
+
+    /* =========================================================================
+     * 7. BUILD FULL 1:1 METRIC PLANT (Q = 240 m³/h ASSUMED BASIS)
+     * ========================================================================= */
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(42, 0.4, 23), mats.concrete, { pos: [0.5, -0.2, 0] });
+    const cadGrid = createCadGrid(PALETTES.model.gridMajor, PALETTES.model.gridMinor);
+    scene.add(cadGrid.mesh);
+
+    // 7.1 RIVER WATER INTAKE BASIN (x ≈ -18 to -14.5, z = -9.5 to +9.5)
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(0.4, 1.5, 19), mats.concrete, { pos: [-17.8, 0.1, 0], tag: 'RIVER WATER' });
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(0.4, 1.5, 19), mats.concrete, { pos: [-14.5, 0.1, 0], tag: 'RIVER WATER' });
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(3.7, 0.3, 19), mats.concrete, { pos: [-16.15, -0.5, 0], tag: 'RIVER WATER' });
+    const rwGeo = new THREE.PlaneGeometry(2.9, 18.6, 14, 34);
+    const rwP = rwGeo.attributes.position;
+    for (let i = 0; i < rwP.count; i++) rwP.setZ(i, Math.sin(rwP.getY(i) * 1.4) * 0.06);
+    rwGeo.computeVertexNormals();
+    addMesh(layerGroups['Civil / Foundations'], rwGeo, mats.water, { pos: [-16.15, 0.25, 0], rot: [-Math.PI / 2, 0, 0], edges: false });
+    addMesh(layerGroups['Structures / Pipe Rack'], new THREE.BoxGeometry(0.9, 0.08, 18.8), mats.steel, { pos: [-17.4, 0.72, 0] });
+    addHandrail(layerGroups['Structures / Pipe Rack'], [-17.8, 0.76, -9.3], [-17.8, 0.76, 9.3]);
+    createLabelSprite('RIVER WATER', -16.15, 1.75, -8.5, 1.0);
+    registerMeta('RIVER WATER', { name: 'River Water Intake Channel', cat: 'Hydraulic Structure', std: 'ACI 318 / SNI', nps: '—', dim: '3.5 m × 19.0 m', flange: '—', flow: '240 m³/h', vel: '—', note: 'Trash rack bars & access bridge' });
+
+    // 7.2 8 PARALLEL INTAKE CENTRIFUGAL PUMPS (P-IN-01..08, z = -7.35..+7.35, x = -11.5)
+    const pumpZs = [-7.35, -5.25, -3.15, -1.05, 1.05, 3.15, 5.25, 7.35];
+    const hdrX = -8.6;
+    const hdrY = 2.0;
+
+    pumpZs.forEach((z, i) => {
+      const tag = `P-IN-0${i + 1}`;
+      addMesh(layerGroups['Structures / Pipe Rack'], new THREE.BoxGeometry(0.06, 1.2, 0.7), mats.steel, { pos: [-15.1, 0.1, z], rot: [0, 0, 0.35] });
+      const p = createCentrifugalPump(tag, 1.0, [-11.5, 0, z], 0);
+      addContactShadow(-11.5, z, 2.4, 1.3);
+
+      // SUCTION: 4"-RW-1001-CS150 (DN100) -> Gate Valve -> Y-Strainer -> Eccentric Reducer FLAT-ON-TOP DN100xDN80 -> Nozzle
+      const erStartX = p.suctionNozzleWorld.x - 0.28;
+      const dyRed = (PIPE_SPECS.DN100.od - PIPE_SPECS.DN80.od) / 2;
+      const sucY = p.suctionNozzleWorld.y - dyRed;
+      buildPipeLine([[-14.5, sucY, z], [erStartX, sucY, z]], 'DN100', {
+        lineNo: '4"-RW-1001-CS150', service: 'River Intake Suction', q: '40 m³/h', v: '1.35 m/s', flangeEnd: false
+      });
+      buildValve([-13.85, sucY, z], [1, 0, 0], 'DN100', 'gate', { lineNo: '4"-RW-1001-CS150' });
+      buildValve([-13.15, sucY, z], [1, 0, 0], 'DN100', 'strainer', { lineNo: '4"-RW-1001-CS150' });
+      buildEccentricReducerFlatOnTop([erStartX, sucY, z], [1, 0, 0], 'DN100', 'DN80', 0.28, {
+        lineNo: '4"-RW-1001-CS150', q: '40 m³/h', v: '1.35 m/s'
+      });
+      buildGauge(layerGroups['Instruments & Tubing'], [-12.78, sucY + 0.22, z + 0.1], 'PI', false, tag);
+      buildPipeSupport(-13.5, z, sucY, 0, 'DN100');
+
+      // DISCHARGE: DN65 -> Concentric Increaser DN65xDN80 -> Swing Check -> Gate -> PI -> Header
+      const dNoz = p.dischargeNozzleWorld;
+      const incEnd = buildConcentricReducer(dNoz, [0, 1, 0], 'DN65', 'DN80', 0.22, { lineNo: '3"-RW-1002-CS150' });
+      buildPipeLine([incEnd, [dNoz.x, hdrY, dNoz.z], [hdrX, hdrY, z]], 'DN80', {
+        lineNo: '3"-RW-1002-CS150', service: 'Intake Pump Discharge', q: '40 m³/h', v: '2.33 m/s', flangeStart: false
+      });
+      buildValve([dNoz.x, dNoz.y + 0.44, dNoz.z], [0, 1, 0], 'DN80', 'check', { lineNo: '3"-RW-1002-CS150' });
+      buildValve([-10.2, hdrY, z + 0.04], [1, 0, 0], 'DN80', 'gate', { lineNo: '3"-RW-1002-CS150' });
+      buildGauge(layerGroups['Instruments & Tubing'], [dNoz.x, dNoz.y + 0.84, dNoz.z + 0.12], 'PI', true, tag);
+      addSignalLine([[-11.44, 1.36, z + 0.54], [-11.44, 1.36, 6.2], [6.5, 2.2, 6.2]]);
+
+      registerMeta(tag, {
+        name: `Centrifugal Intake Pump #${i + 1}`, cat: 'ISO 2858 / API 610 End-Suction',
+        std: 'ISO 2858 / ASME B31.3', nps: 'DN80 Suc / DN65 Disch', dim: '40 m³/h @ 1450 RPM',
+        flange: 'ASME B16.5 CL150', flow: '40.0 m³/h', vel: '1.35 / 2.33 m/s', note: 'Flat-on-top eccentric suction reducer'
+      });
+    });
+
+    // 7.3 STEPPED INTAKE COLLECTOR HEADER (DN150 -> DN200 -> DN250 at z=0)
+    // North outer (P1-P2) & South outer (P7-P8): DN150
+    buildPipeLine([[hdrX, hdrY, -7.35], [hdrX, hdrY, -4.45]], 'DN150', { lineNo: '6"-RW-1003-CS150', service: 'Outer Header', q: '80 m³/h', v: '1.19 m/s' });
+    buildPipeLine([[hdrX, hdrY, 7.35], [hdrX, hdrY, 4.45]], 'DN150', { lineNo: '6"-RW-1003-CS150', service: 'Outer Header', q: '80 m³/h', v: '1.19 m/s' });
+    // Stepped Concentric Increasers DN150 x DN200
+    buildConcentricReducer([hdrX, hdrY, -4.45], [0, 0, 1], 'DN150', 'DN200', 0.32, { lineNo: '8"-RW-1003-CS150' });
+    buildConcentricReducer([hdrX, hdrY, 4.45], [0, 0, -1], 'DN150', 'DN200', 0.32, { lineNo: '8"-RW-1003-CS150' });
+    // Inner headers (P3-P4, P5-P6): DN200
+    buildPipeLine([[hdrX, hdrY, -4.13], [hdrX, hdrY, 0.0]], 'DN200', { lineNo: '8"-RW-1003-CS150', service: 'Inner Header', q: '120-160 m³/h', v: '1.03-1.38 m/s' });
+    buildPipeLine([[hdrX, hdrY, 4.13], [hdrX, hdrY, 0.0]], 'DN200', { lineNo: '8"-RW-1003-CS150', service: 'Inner Header', q: '120-160 m³/h', v: '1.03-1.38 m/s' });
+    [-6.2, -2.1, 2.1, 6.2].forEach((sz) => buildPipeSupport(hdrX, sz, hdrY, 0, 'DN200'));
+
+    // Central DN250 Header Tee -> Dossing Tank
+    buildPipeLine([[hdrX, hdrY, 0], [-6.25, hdrY, 0]], 'DN250', { lineNo: '10"-RW-1004-CS150', service: 'Central Header → Dossing', q: '240 m³/h', v: '1.31 m/s' });
+    buildPipeSupport(-7.4, 0, hdrY, 0, 'DN250');
+    buildFlowTransmitter([-7.2, hdrY, 0], [1, 0, 0], 'DN250', 'FIT-01');
+    addSignalLine([[-7.2, hdrY + 0.45, 0], [-7.2, 2.6, 6.2], [8.5, 2.6, 6.2]]);
+
+    // 7.4 DOSSING TANK & OVERHEAD DIRTY WATER TANK (x = -4.5, z = 0)
+    addContactShadow(-4.5, 0, 4.4, 4.0);
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(3.8, 0.18, 3.2), mats.concrete, { pos: [-4.5, 0.09, 0] });
+    addMesh(layerGroups['Equipment / Tanks'], new THREE.BoxGeometry(3.5, 3.0, 2.8), mats.vesselCut, { pos: [-4.5, 1.68, 0], tag: 'DOS-01' });
+    addMesh(layerGroups['Equipment / Tanks'], new THREE.CylinderGeometry(0.22, 0.26, 0.48, 14), mats.motor, { pos: [-4.5, 3.42, 0], tag: 'DOS-01' });
+    const dosShaft = addMesh(layerGroups['Equipment / Tanks'], new THREE.CylinderGeometry(0.04, 0.04, 2.6, 8), mats.steel, { pos: [-4.5, 1.6, 0], edges: false });
+    const dosImp = addMesh(layerGroups['Equipment / Tanks'], new THREE.BoxGeometry(1.3, 0.12, 0.24), mats.steel, { pos: [-4.5, 0.85, 0] });
+    dosShaft.visible = false; dosImp.visible = false; internalSectionObjects.push(dosShaft, dosImp);
+    addMesh(layerGroups['Instruments & Tubing'], new THREE.CylinderGeometry(0.09, 0.09, 0.26, 10), mats.inst, { pos: [-3.4, 3.31, 0.7], tag: 'LIT-01' });
+
+    // H-beam Portal Frame + Platform + Caged Ladder
+    [[-6.6, -1.7], [-2.4, -1.7], [-6.6, 1.7], [-2.4, 1.7]].forEach(([lx, lz]) => {
+      addSteelColumn(layerGroups['Structures / Pipe Rack'], lx, 0, 4.6, lz, 0.2);
+    });
+    addMesh(layerGroups['Structures / Pipe Rack'], new THREE.BoxGeometry(4.6, 0.14, 3.8), mats.steel, { pos: [-4.5, 4.6, 0] });
+    addHandrail(layerGroups['Structures / Pipe Rack'], [-6.7, 4.67, 1.85], [-2.3, 4.67, 1.85]);
+    addHandrail(layerGroups['Structures / Pipe Rack'], [-6.7, 4.67, -1.85], [-2.3, 4.67, -1.85]);
+    addCagedLadder(layerGroups['Structures / Pipe Rack'], -4.5, 0, 4.67, -1.95, -1);
+
+    // Upper Dirty Water Tank
+    addMesh(layerGroups['Equipment / Tanks'], new THREE.BoxGeometry(3.2, 2.2, 2.4), mats.vessel, { pos: [-4.5, 5.77, 0], tag: 'DTK-01' });
+    // Gravity downcomer DN150 SS316L
+    buildPipeLine([[-4.5, 4.67, 0], [-4.5, 3.18, 0]], 'DN150_SS40S', { lineNo: '6"-DW-1005-SS150', service: 'Dirty Water Downcomer', q: '100-120 m³/h', v: '1.50-1.79 m/s' });
+    buildValve([-4.5, 4.1, 0], [0, -1, 0], 'DN150_SS40S', 'gate', { lineNo: '6"-DW-1005-SS150' });
+    buildFlowTransmitter([-4.5, 3.65, 0], [0, -1, 0], 'DN150_SS40S', 'FIT-02');
+    createLabelSprite('DOSSING', -4.5, 3.9, 1.8, 0.85);
+    createLabelSprite('DIRTY WATER', -4.5, 7.35, 0, 0.95);
+    registerMeta('DOS-01', { name: 'Dossing Tank', cat: 'Chemical Mixing Vessel', std: 'API 650', nps: '—', dim: '3.5 × 2.8 × 3.0 m', flange: 'CL150', flow: '240 m³/h', vel: '—', note: 'Agitator mixer + LIT-01' });
+    registerMeta('DTK-01', { name: 'Dirty Water Tank', cat: 'Elevated Recovery Tank', std: 'API 650', nps: '—', dim: '3.2 × 2.4 × 2.2 m', flange: 'CL150', flow: '100–120 m³/h', vel: '—', note: 'Receives 1% sloped BW return' });
+
+    // 7.5 WATER / SEDIMEN CLARIFIER (x = +0.5, z = 0) & SEDIMEN WASTE TANK (2% Sloped Sludge Line!)
+    addContactShadow(0.5, 0, 4.8, 4.8);
+    const sedGeo = buildEllipsoidalVesselGeo(1.75, 2.35, 3.22, 6.22, 7.1, 32);
+    addMesh(layerGroups['Equipment / Tanks'], sedGeo, mats.vesselCut, { pos: [0.5, 0, 0], tag: 'SED-01', edgeThreshold: 32 });
+    [[-1.1, -1.3], [2.1, -1.3], [-1.1, 1.3], [2.1, 1.3]].forEach(([lx, lz]) => {
+      addSteelColumn(layerGroups['Structures / Pipe Rack'], lx, 0, 3.8, lz, 0.18);
+    });
+    // Clarifier feed DN250 from Dossing
+    buildPipeLine([[-2.75, 2.2, 0], [-1.8, 2.2, 0], [-1.8, 4.4, 0], [-1.25, 4.4, 0]], 'DN250', {
+      lineNo: '10"-FW-1006-CS150', service: 'Clarifier Feed (Low Vel.)', q: '240 m³/h', v: '1.31 m/s'
+    });
+    // LG-01 magnetic level gauge + LIT-02 + internal section cut water & sludge cone
+    addMesh(layerGroups['Instruments & Tubing'], new THREE.CylinderGeometry(0.045, 0.045, 2.6, 10), mats.inst, { pos: [0.5, 4.7, 1.98], tag: 'LG-01' });
+    addMesh(layerGroups['Instruments & Tubing'], new THREE.CylinderGeometry(0.11, 0.11, 0.28, 12), mats.inst, { pos: [0.5, 7.25, 0], tag: 'LIT-02' });
+    const sedW = addMesh(layerGroups['Equipment / Tanks'], new THREE.CylinderGeometry(1.7, 1.7, 0.08, 28), mats.water, { pos: [0.5, 5.9, 0], edges: false });
+    const sedS = addMesh(layerGroups['Equipment / Tanks'], new THREE.CylinderGeometry(1.7, 0.28, 0.85, 28), mats.sludge, { pos: [0.5, 2.9, 0], edges: false });
+    sedW.visible = false; sedS.visible = false; internalSectionObjects.push(sedW, sedS);
+
+    // Sedimen Waste Tank inside containment bund wall at z = +2.2 (offset slightly forward for clear 2% slope visibility)
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(2.8, 0.2, 2.2), mats.concrete, { pos: [0.5, 0.1, 2.6] });
+    addMesh(layerGroups['Equipment / Tanks'], new THREE.BoxGeometry(2.2, 1.25, 1.65), mats.vessel, { pos: [0.5, 0.82, 2.6], tag: 'SWT-01' });
+    // Sludge blowdown line DN150 with CONTINUOUS 2% DOWNWARD SLOPE + Knife Gate Valve + Cleanout Tee
+    buildPipeLine([[0.5, 2.35, 0], [0.5, 1.85, 0], [0.5, 1.80, 2.6], [0.5, 1.44, 2.6]], 'DN150', {
+      lineNo: '6"-SL-1007-CS150', service: 'Sludge Blowdown (2% Slope)', q: 'Intermittent', v: 'Gravity 2%'
+    });
+    buildValve([0.5, 1.825, 1.3], [0, 0, 1], 'DN150', 'knife_gate', { lineNo: '6"-SL-1007-CS150' });
+    // Cleanout blind flange stub
+    buildFlangePair([0.5, 1.85, -0.18], [0, 0, 1], 'DN150', { lineNo: '6"-SL-1007-CS150' });
+    createLabelSprite('WATER / SEDIMEN', 0.5, 7.8, 0, 1.0);
+    createLabelSprite('WASTE TANK', 0.5, 1.8, 3.65, 0.8);
+    registerMeta('SED-01', { name: 'Water / Sedimen Clarifier', cat: 'ASME Sec. VIII Div. 1 Vessel', std: '2:1 Ellipsoidal Heads', nps: 'DN250 In / DN200 Out', dim: 'Ø3.5 m × H4.75 m', flange: 'CL150', flow: '240 m³/h', vel: '—', note: 'Bottom apex 2% sloped sludge drain' });
+    registerMeta('SWT-01', { name: 'Sedimen Waste Tank', cat: 'Bunded Sludge Tank', std: 'API 650', nps: 'DN150 In', dim: '2.2 × 1.65 × 1.25 m', flange: 'CL150', flow: 'Intermittent', vel: '—', note: 'Concrete containment bund' });
+
+    // 7.6 4 FILTERS IN SERIES (x = 5.0, 7.5, 10.0, 12.5, z = 0)
+    const filterXs = [5.0, 7.5, 10.0, 12.5];
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(9.6, 0.18, 3.4), mats.concrete, { pos: [8.75, 0.09, 0] });
+    filterXs.forEach((fx, i) => {
+      const tag = `FLT-0${i + 1}`;
+      addMesh(layerGroups['Equipment / Tanks'], new THREE.BoxGeometry(1.5, 2.5, 1.65), mats.vesselCut, { pos: [fx, 3.4, 0], tag });
+      [[-0.65, -0.72], [0.65, -0.72], [-0.65, 0.72], [0.65, 0.72]].forEach(([ox, oz]) => {
+        addSteelColumn(layerGroups['Structures / Pipe Rack'], fx + ox, 0.18, 2.15, oz, 0.11);
+      });
+      // Internal diagonal baffle plate visible in Section Cut
+      const baf = addMesh(layerGroups['Equipment / Tanks'], new THREE.BoxGeometry(1.38, 0.06, 1.52), mats.sludge, { pos: [fx, 3.4, 0], rot: [0, 0, -0.98] });
+      baf.visible = false; internalSectionObjects.push(baf);
+
+      // PDT-01..04 with DN15 SS316L impulse tubes
+      addMesh(layerGroups['Instruments & Tubing'], new THREE.BoxGeometry(0.24, 0.22, 0.16), mats.inst, { pos: [fx, 3.85, 1.02], tag: `PDT-0${i + 1}` });
+      buildPipeLine([[fx - 0.18, 4.1, 0.82], [fx - 0.18, 3.85, 0.96]], 'DN15', { lineNo: `PDT-0${i + 1}`, service: 'Impulse Tube', flangeStart: false, flangeEnd: false });
+      buildPipeLine([[fx + 0.18, 2.8, 0.82], [fx + 0.18, 3.85, 0.96]], 'DN15', { lineNo: `PDT-0${i + 1}`, service: 'Impulse Tube', flangeStart: false, flangeEnd: false });
+      createLabelSprite(`Filter ${i + 1}`, fx, 5.1, 0, 0.72);
+      registerMeta(tag, { name: `Media Filter #${i + 1}`, cat: 'Pressure Filter Vessel', std: 'ASME Sec. VIII', nps: 'DN200 / DN100 / DN150', dim: '1.5 × 1.65 × 2.5 m', flange: 'CL150', flow: '60 m³/h (BW)', vel: '2.07 m/s', note: 'Diagonal baffle plate (see Section Cut)' });
+    });
+
+    // Main filtration line DN200: Clarifier -> Filter 1..4 -> Reservoir
+    buildPipeLine([[2.25, 4.4, 0], [3.3, 4.4, 0], [3.3, 3.4, 0], [15.4, 3.4, 0]], 'DN200', {
+      lineNo: '8"-SW-1008-CS150', service: 'Settled Water / Series Filters', q: '240 m³/h', v: '2.07 m/s'
+    });
+    [3.8, 6.25, 8.75, 11.25, 14.0].forEach((vx) => buildValve([vx, 3.4, 0], [1, 0, 0], 'DN200', 'butterfly', { lineNo: '8"-SW-1008-CS150' }));
+
+    // 7.7 RESERVOIR VESSEL (x = +17.5, z = 0, ASME 2:1 ellipsoidal heads)
+    addContactShadow(17.5, 0, 5.6, 5.6);
+    const resGeo = buildEllipsoidalVesselGeo(2.1, 1.0, 2.05, 7.2, 8.25, 32);
+    addMesh(layerGroups['Equipment / Tanks'], resGeo, mats.vesselCut, { pos: [17.5, 0, 0], tag: 'RES-01', edgeThreshold: 32 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      addSteelColumn(layerGroups['Structures / Pipe Rack'], 17.5 + Math.cos(a) * 1.92, 0, 2.5, Math.sin(a) * 1.92, 0.18);
+    }
+    addMesh(layerGroups['Instruments & Tubing'], new THREE.CylinderGeometry(0.045, 0.045, 4.8, 10), mats.inst, { pos: [17.5, 4.6, 2.32], tag: 'LG-02' });
+    addMesh(layerGroups['Instruments & Tubing'], new THREE.CylinderGeometry(0.11, 0.11, 0.28, 12), mats.inst, { pos: [17.5, 8.42, 0], tag: 'LIT-04' });
+    addCagedLadder(layerGroups['Structures / Pipe Rack'], 17.5, 0, 7.4, -2.35, -1);
+    const resW = addMesh(layerGroups['Equipment / Tanks'], new THREE.CylinderGeometry(2.05, 2.05, 0.08, 28), mats.water, { pos: [17.5, 6.45, 0], edges: false });
+    resW.visible = false; internalSectionObjects.push(resW);
+    createLabelSprite('RESERVOIR', 17.5, 8.95, 0, 1.05);
+    registerMeta('RES-01', { name: 'Clean Water Reservoir', cat: 'ASME Sec. VIII Div. 1 Vessel', std: '2:1 Ellipsoidal Heads', nps: 'DN200 In / DN250 Out', dim: 'Ø4.2 m × H7.25 m', flange: 'CL150', flow: '240 m³/h', vel: '—', note: 'LG-02 magnetic gauge + LIT-04' });
+
+    // 7.8 BACKWASH PUMPS (P-BW-01, P-BW-02) & AIR SCOURS WITH ANTI-SIPHON GOOSENECK LOOPS!
+    // Reservoir bottom suction header DN250
+    buildPipeLine([[17.5, 1.0, 0], [17.5, 0.65, 5.8], [6.25, 0.65, 5.8]], 'DN250', {
+      lineNo: '10"-CW-1009-CS150', service: 'Reservoir → BW Suction Header', q: '240 m³/h', v: '1.31 m/s'
+    });
+    [14.5, 11.25, 8.75].forEach((sx) => buildPipeSupport(sx, 5.8, 0.65, 0, 'DN250'));
+
+    [
+      { x: 6.25, bx: 8.0, fL: 5.0, fR: 7.5, pTag: 'P-BW-01', bTag: 'B-AS-01' },
+      { x: 11.25, bx: 13.0, fL: 10.0, fR: 12.5, pTag: 'P-BW-02', bTag: 'B-AS-02' }
+    ].forEach((u) => {
+      const p = createCentrifugalPump(u.pTag, 1.15, [u.x, 0, 4.1], -Math.PI / 2);
+      createAirBlower(u.bTag, [u.bx, 0, 3.3]);
+
+      // Suction branch DN200 -> Gate Valve -> Eccentric Reducer FLAT-ON-TOP DN200xDN150 -> pump nozzle
+      const erZ = p.suctionNozzleWorld.z + 0.30;
+      const dyR = (PIPE_SPECS.DN200.od - PIPE_SPECS.DN150.od) / 2;
+      const sY = p.suctionNozzleWorld.y - dyR;
+      buildPipeLine([[u.x, 0.65, 5.8], [u.x, sY, 5.8], [u.x, sY, erZ]], 'DN200', {
+        lineNo: '8"-BW-1010-CS150', service: 'BW Pump Suction', q: '120 m³/h', v: '1.03 m/s', flangeEnd: false
+      });
+      buildValve([u.x, sY, 5.42], [0, 0, -1], 'DN200', 'gate', { lineNo: '8"-BW-1010-CS150' });
+      buildEccentricReducerFlatOnTop([u.x, sY, erZ], [0, 0, -1], 'DN200', 'DN150', 0.30, { lineNo: '8"-BW-1010-CS150', q: '120 m³/h', v: '1.03 m/s' });
+
+      // Discharge DN100 -> Concentric Increaser DN100xDN150 -> Check -> Gate -> FIT-03 -> split DN100 branches
+      const dN = p.dischargeNozzleWorld;
+      const incEnd = buildConcentricReducer(dN, [0, 1, 0], 'DN100', 'DN150', 0.24, { lineNo: '6"-BW-1011-CS150' });
+      buildPipeLine([incEnd, [u.x, 1.55, dN.z], [u.x, 1.55, 1.25]], 'DN150', { lineNo: '6"-BW-1011-CS150', service: 'BW Main Discharge', q: '120 m³/h', v: '1.79 m/s', flangeStart: false });
+      buildValve([u.x, dN.y + 0.45, dN.z], [0, 1, 0], 'DN150', 'check', { lineNo: '6"-BW-1011-CS150' });
+      buildValve([u.x, 1.55, 2.55], [0, 0, -1], 'DN150', 'gate', { lineNo: '6"-BW-1011-CS150' });
+      if (u.pTag === 'P-BW-01') buildFlowTransmitter([u.x, 1.55, 1.95], [0, 0, -1], 'DN150', 'FIT-03');
+
+      buildPipeLine([[u.x, 1.55, 1.25], [u.fL, 1.55, 1.25], [u.fL, 1.55, 0], [u.fL, 2.15, 0]], 'DN100', { lineNo: '4"-BW-1012-CS150', service: 'BW Filter Branch', q: '60 m³/h', v: '2.03 m/s' });
+      buildPipeLine([[u.x, 1.55, 1.25], [u.fR, 1.55, 1.25], [u.fR, 1.55, 0], [u.fR, 2.15, 0]], 'DN100', { lineNo: '4"-BW-1012-CS150', service: 'BW Filter Branch', q: '60 m³/h', v: '2.03 m/s' });
+
+      // AIR SCOUR ELEVATED ANTI-SIPHON GOOSENECK LOOP (+1.2m ABOVE filter top water level Y=4.65 -> Crest Y = 5.85m!)
+      const loopY = 5.85;
+      buildPipeLine([
+        [u.bx - 0.24, 0.56, 3.3],
+        [u.bx - 0.24, loopY, 3.3],
+        [u.bx - 0.24, loopY, 2.15],
+        [u.bx - 0.24, 1.95, 2.15]
+      ], 'DN80_SS10S', { lineNo: '3"/2"-AS-1014-SS10S', service: 'Air Scour Anti-Siphon Loop' });
+      buildValve([u.bx - 0.24, loopY, 2.72], [0, 0, -1], 'DN80_SS10S', 'check', { lineNo: '3"/2"-AS-1014-SS10S' });
+      buildPipeLine([[u.bx - 0.24, 1.95, 2.15], [u.fL, 1.95, 2.15], [u.fL, 1.95, 0.45], [u.fL, 2.15, 0.45]], 'DN50_SS10S', { lineNo: '3"/2"-AS-1014-SS10S' });
+      buildPipeLine([[u.bx - 0.24, 1.95, 2.15], [u.fR, 1.95, 2.15], [u.fR, 1.95, 0.45], [u.fR, 2.15, 0.45]], 'DN50_SS10S', { lineNo: '3"/2"-AS-1014-SS10S' });
+
+      registerMeta(u.pTag, { name: `Backwash Pump ${u.pTag}`, cat: 'ISO 2858 Centrifugal', std: 'API 610 / ASME B31.3', nps: 'DN150 Suc / DN100 Disch', dim: '120 m³/h', flange: 'CL150', flow: '120 m³/h', vel: '1.03 / 1.79 m/s', note: 'Flat-on-top eccentric suction reducer' });
+      registerMeta(u.bTag, { name: `Air Scour Blower ${u.bTag}`, cat: 'Rotary-Lobe Air Blower', std: 'ISO 1217', nps: 'DN80 SS10S', dim: 'Anti-Siphon Loop +1.2 m', flange: 'CL150', flow: 'Air', vel: '—', note: 'Elevated crest check valve prevents back-siphoning' });
+    });
+
+    // 7.9 OVERHEAD BACKWASH RETURN HEADER (Stepped DN150 -> DN200, 1% downward slope toward Dirty Water!)
+    filterXs.forEach((fx) => {
+      buildPipeLine([[fx, 4.65, 0], [fx, 7.6 + (fx + 4.5) * 0.01, 0]], 'DN150_SS40S', { lineNo: '6"/8"-BR-1013-SS150' });
+      buildValve([fx, 6.2, 0], [0, 1, 0], 'DN150_SS40S', 'gate', { lineNo: '6"/8"-BR-1013-SS150' });
+    });
+    // Step 1: Filter 4 -> Filter 3 (DN150 SS316L)
+    buildPipeLine([[12.5, 7.77, 0], [10.0, 7.745, 0]], 'DN150_SS40S', { lineNo: '6"/8"-BR-1013-SS150' });
+    buildConcentricReducer([10.0, 7.745, 0], [-1, -0.01, 0], 'DN150_SS40S', 'DN200_SS40S', 0.30, { lineNo: '6"/8"-BR-1013-SS150' });
+    // Step 2: Filter 3 -> Dirty Water Top Nozzle (DN200 SS316L, continuous 1% slope!)
+    buildPipeLine([[9.7, 7.742, 0], [-4.5, 7.60, 0], [-4.5, 6.87, 0]], 'DN200_SS40S', { lineNo: '6"/8"-BR-1013-SS150' });
+    // Continuous H-Beam Pipe Rack supporting Overhead Return Header
+    [-1.8, 3.8, 8.75, 12.5].forEach((rx) => {
+      addSteelColumn(layerGroups['Structures / Pipe Rack'], rx, 0, 7.45, -1.25, 0.14);
+      addSteelColumn(layerGroups['Structures / Pipe Rack'], rx, 0, 7.45, 1.25, 0.14);
+      addMesh(layerGroups['Structures / Pipe Rack'], new THREE.BoxGeometry(0.14, 0.14, 2.68), mats.steel, { pos: [rx, 7.42, 0] });
+    });
+
+    // 7.10 ANALYTICAL SKID (DN25 SS316L tubing) & 4-BAY PLC/VFD/MCC PANEL SKID
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(3.2, 0.16, 1.4), mats.concrete, { pos: [15.5, 0.08, 3.5] });
+    [
+      { tag: 'AT-CL2-01', x: 14.35, v: '0.8 mg/L', n: 'Chlorine Analyzer' },
+      { tag: 'AT-TURB-02', x: 15.1, v: '0.4 NTU', n: 'Turbidity Analyzer' },
+      { tag: 'AT-COL-01', x: 15.85, v: '2.1 PtCo', n: 'Colorimeter' },
+      { tag: 'AIT-pH-02', x: 16.6, v: '7.05 pH', n: 'pH Indicator' }
+    ].forEach((a) => {
+      addMesh(layerGroups['Instruments & Tubing'], new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6), mats.steel, { pos: [a.x, 0.66, 3.5], edges: false });
+      addMesh(layerGroups['Instruments & Tubing'], new THREE.BoxGeometry(0.38, 0.48, 0.28), mats.inst, { pos: [a.x, 1.25, 3.5], tag: a.tag });
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), new THREE.MeshBasicMaterial({ map: createGaugeFace(a.tag, a.v, true) }));
+      s.position.set(a.x, 1.32, 3.645); layerGroups['Instruments & Tubing'].add(s);
+      addSignalLine([[a.x, 1.48, 3.5], [a.x, 2.2, 6.2], [11.2, 2.2, 6.2]]);
+      registerMeta(a.tag, { name: a.n, cat: 'Analytical Instrument', std: 'P&ID Legend / IP65', nps: 'DN25 Sample', dim: '33.4 × 3.38 mm', flange: 'CL150 (4B)', flow: 'Sample', vel: '< 1.0 m/s', note: a.v });
+    });
+    buildPipeLine([[15.4, 3.4, 0], [15.4, 1.15, 3.5], [16.6, 1.15, 3.5]], 'DN25', { lineNo: '1"-AI-1015-SS150', service: 'Analytical Sample Line' });
+    createLabelSprite('ANALYTICAL SKID', 15.5, 1.95, 3.5, 0.85);
+
+    // 4-Bay Control Panel Skid (VFD, FC, DR, MCC)
+    addMesh(layerGroups['Civil / Foundations'], new THREE.BoxGeometry(5.6, 0.16, 1.5), mats.concrete, { pos: [9.0, 0.08, 7.2] });
+    [
+      { tag: 'PANEL-VFD', x: 7.0, l: 'VFD', v: '48.5 Hz' },
+      { tag: 'PANEL-FC', x: 8.33, l: 'FC', v: '50.0 Hz' },
+      { tag: 'PANEL-DR', x: 9.66, l: 'PLC / DR', v: 'CHART' },
+      { tag: 'PANEL-MCC', x: 11.0, l: 'MCC', v: '380 VAC' }
+    ].forEach((b) => {
+      addMesh(layerGroups['Electrical Signal Lines'], new THREE.BoxGeometry(1.26, 1.95, 0.82), mats.steel, { pos: [b.x, 1.14, 7.2], tag: b.tag });
+      const tex = b.tag === 'PANEL-DR' ? createChartTexture() : createGaugeFace(b.l, b.v, true);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.56), new THREE.MeshBasicMaterial({ map: tex }));
+      scr.position.set(b.x, 1.48, 7.616); layerGroups['Electrical Signal Lines'].add(scr);
+      registerMeta(b.tag, { name: `Control Bay — ${b.l}`, cat: 'NEMA 12 / IP54 Panel', std: 'IEC 61439', nps: '—', dim: '1.26 × 0.82 × 1.95 m', flange: '—', flow: '—', vel: '—', note: b.v });
+    });
+    createLabelSprite('VFD / FC / DR / MCC', 9.0, 2.55, 7.2, 0.95);
+
+    /* =========================================================================
+     * 8. UI CONTROLS, PIPING SPEC AUDIT DRAWER, UCS TRIAD & RENDER-ON-DEMAND
+     * ========================================================================= */
+    const ucsCanvas = document.getElementById('ucs-canvas');
+    const ucsCtx = ucsCanvas.getContext('2d');
+    function drawUcsTriad() {
+      const w = ucsCanvas.width, h = ucsCanvas.height;
+      ucsCtx.clearRect(0, 0, w, h);
+      const q = activeCamera.quaternion.clone().invert();
+      const stroke = state.mode === 'model' ? '#dde2e7' : '#1a1e23';
+      ucsCtx.strokeStyle = stroke; ucsCtx.fillStyle = stroke;
+      ucsCtx.lineWidth = 2.4; ucsCtx.font = 'bold 18px "JetBrains Mono", monospace';
+      [{ v: [1, 0, 0], l: 'X' }, { v: [0, 1, 0], l: 'Y' }, { v: [0, 0, 1], l: 'Z' }].forEach((a) => {
+        const d = new THREE.Vector3(...a.v).applyQuaternion(q);
+        ucsCtx.beginPath(); ucsCtx.moveTo(w / 2, h / 2); ucsCtx.lineTo(w / 2 + d.x * 48, h / 2 - d.y * 48); ucsCtx.stroke();
+        ucsCtx.fillText(a.l, w / 2 + d.x * 64 - 5, h / 2 - d.y * 64 + 6);
+      });
+    }
+
+    let flightProgress = 0;
+    let visible = !embed;
+    let renderFrame = 0;
+    let cameraFocus;
+
+    function drawScene() {
+      cadGrid.follow(activeCamera.position);
+      const focus = THREE.MathUtils.smoothstep(flightProgress, .54, 1);
+      if (focus > .04 && activeCamera === perspCam) {
+        cameraFocus ??= createCameraFocus(renderer);
+        cameraFocus.draw(scene, activeCamera, controls.target, focus);
+      } else {
+        renderer.render(scene, activeCamera);
+      }
+    }
+
+    function requestRender() {
+      if (renderFrame || !visible || document.hidden || laptopStage?.dataset.wtpMode === 'idle') return;
+      renderFrame = requestAnimationFrame(() => {
+        renderFrame = 0;
+        if (!visible || document.hidden || laptopStage?.dataset.wtpMode === 'idle') return;
+        drawScene();
+        if (state.hudVisible) drawUcsTriad();
+        if (laptopStage?.dataset.wtpMode === 'texture') {
+          parent.dispatchEvent(new CustomEvent('wtp-frame', { detail: renderer.domElement }));
+        }
+      });
+    }
+
+    function clearHighlight() {
+      pickableMeshes.forEach((m) => { if (m.userData.origMat) m.material = m.userData.origMat; });
+      document.querySelectorAll('.spec-row').forEach((r) => r.classList.remove('active-row'));
+    }
+
+    function highlightLineOrTag(tag) {
+      clearHighlight();
+      pickableMeshes.forEach((m) => { if (m.userData.eqTag === tag) m.material = mats.highlight; });
+      const d = equipmentDataMap.get(tag);
+      const ins = document.getElementById('inspector');
+      if (d) {
+        document.getElementById('inspector-content').innerHTML = `
+          <div class="ins-row"><div class="ins-k">Tag / Line</div><div class="ins-v mono">${tag}</div></div>
+          <div class="ins-row"><div class="ins-k">Description</div><div class="ins-v">${d.name}</div></div>
+          <div class="ins-row"><div class="ins-k">Category</div><div class="ins-v">${d.cat}</div></div>
+          <div class="ins-row"><div class="ins-k">Standard / Mat</div><div class="ins-v mono">${d.std}</div></div>
+          <div class="ins-row"><div class="ins-k">NPS / DN</div><div class="ins-v mono">${d.nps}</div></div>
+          <div class="ins-row"><div class="ins-k">OD / WT / Dim</div><div class="ins-v mono">${d.dim}</div></div>
+          <div class="ins-row"><div class="ins-k">Flange Class</div><div class="ins-v mono">${d.flange}</div></div>
+          <div class="ins-row"><div class="ins-k">Flow / Vel</div><div class="ins-v mono">${d.flow} | ${d.vel}</div></div>
+          <div class="ins-row"><div class="ins-k">Design Note</div><div class="ins-v">${d.note}</div></div>
+        `;
+        ins.style.display = 'block';
+      } else { ins.style.display = 'none'; }
+      requestRender();
+    }
+
+    // Populate PIPING SPEC / LINE LIST Audit Drawer
+    const tbody = document.getElementById('spec-tbody');
+    LINE_LIST.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.className = 'spec-row';
+      tr.innerHTML = `
+        <td>${row.lineNo}</td><td>${row.service}</td><td>${row.dn}</td>
+        <td>${row.odWt}</td><td>${row.std}</td><td>${row.q}</td>
+        <td>${row.v}</td><td>${row.flg}</td><td><span class="pass-badge">PASS</span></td>
+      `;
+      tr.addEventListener('click', () => {
+        highlightLineOrTag(row.lineNo);
+        tr.classList.add('active-row');
+        const [tx, ty, tz] = row.target;
+        overviewActive = false;
+        controls.target.set(tx, ty, tz);
+        activeCamera.position.set(tx + 3.2, Math.max(ty + 2.0, 1.8), tz + 5.5);
+        controls.update();
+        requestRender();
+      });
+      tbody.appendChild(tr);
+    });
+
+    // Populate Layer Manager checkboxes
+    const layerBox = document.getElementById('layer-checkboxes');
+    Object.keys(layerGroups).forEach((name) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'layer-item';
+      lbl.innerHTML = `<span>${name}</span><input type="checkbox" checked />`;
+      lbl.querySelector('input').addEventListener('change', (e) => {
+        layerGroups[name].visible = e.target.checked;
+        if (name === 'Tag Labels') {
+          state.labels = e.target.checked;
+          document.getElementById('btn-labels').classList.toggle('active', state.labels);
+        }
+        requestRender();
+      });
+      layerBox.appendChild(lbl);
+    });
+
+    function setVisualMode(mode) {
+      state.mode = mode;
+      const pal = PALETTES[mode];
+      scene.background.setHex(pal.bg);
+      document.body.classList.toggle('paper-mode', mode !== 'model');
+      Object.keys(mats).forEach((k) => { if (k !== 'highlight' && pal[k] !== undefined) mats[k].color.setHex(pal[k]); });
+      mats.vesselCut.color.setHex(pal.vessel);
+      matEdge.color.setHex(pal.edge); matEdge.opacity = pal.edgeOpacity;
+      matSigDashed.color.setHex(pal.sigLine);
+      cadGrid.setColors(pal.gridMajor, pal.gridMinor);
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      requestRender();
+    }
+
+    let overviewBounds;
+    let overviewActive = false;
+
+    function fitOverview() {
+      if (!overviewActive || !overviewBounds || activeCamera !== perspCam || flightProgress > 0) return;
+      const overviewDistance = Math.hypot(16 - 1.5, 13 - 2.8, 30 - 0.4);
+      const distance = overviewDistance * Math.max(1, 1.2 / perspCam.aspect);
+      const direction = activeCamera.position.clone().sub(controls.target).normalize();
+      controls.target.copy(overviewBounds.center);
+      activeCamera.position.copy(controls.target).addScaledVector(direction, distance);
+      controls.update();
+    }
+
+    function setCameraView(view) {
+      const map = {
+        iso: { p: [16, 13, 30], t: [1.5, 2.8, 0.4] },
+        top: { p: [1.5, 44, 0.01], t: [1.5, 0, 0] },
+        front: { p: [1.5, 4.2, 36], t: [1.5, 3.2, 0] },
+        side: { p: [38, 4.5, 0], t: [1.5, 3.2, 0] },
+        pumps: { p: [-9.2, 2.1, 1.4], t: [-12.2, 0.72, -1.05] },
+        header: { p: [-5.0, 4.8, 6.2], t: [-8.6, 2.0, 0] },
+        sludge: { p: [5.5, 4.2, 7.6], t: [4.2, 3.2, 2.2] },
+        inst: { p: [14.5, 3.2, 11.2], t: [12.0, 1.4, 5.2] }
+      };
+      const v = map[view]; if (!v) return;
+      activeCamera.position.set(...v.p);
+      controls.target.set(...v.t);
+      overviewActive = view === 'iso' && !!overviewBounds;
+      if (overviewActive) fitOverview();
+      else controls.update();
+      document.querySelectorAll('.view-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+      requestRender();
+    }
+
+    function toggleOrtho() {
+      state.ortho = !state.ortho;
+      const pos = activeCamera.position.clone(), tgt = controls.target.clone();
+      controls.dispose();
+      activeCamera = state.ortho ? orthoCam : perspCam;
+      activeCamera.position.copy(pos);
+      controls = createControls(activeCamera);
+      controls.target.copy(tgt);
+      controls.update();
+      document.getElementById('btn-ortho').classList.toggle('active', state.ortho);
+      requestRender();
+    }
+
+    function toggleSectionCut() {
+      state.sectionCut = !state.sectionCut;
+      mats.vesselCut.clippingPlanes = state.sectionCut ? [sectionClipPlane] : [];
+      mats.vesselCut.needsUpdate = true;
+      internalSectionObjects.forEach((o) => { o.visible = state.sectionCut; });
+      document.getElementById('btn-section').classList.toggle('active', state.sectionCut);
+      requestRender();
+    }
+
+    function toggleHud(show) {
+      state.hudVisible = show;
+      ['title-strip', 'toolbar', 'ucs-wrap', 'title-block'].forEach((id) => {
+        document.getElementById(id).style.display = show ? (id === 'toolbar' || id === 'ucs-wrap' ? 'flex' : 'block') : 'none';
+      });
+      document.getElementById('btn-restore-ui').style.display = show ? 'none' : 'block';
+    }
+
+    // Raycasting
+    const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();
+    let pDown = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => { pDown = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (flightProgress > 0 || Math.hypot(e.clientX - pDown.x, e.clientY - pDown.y) > 4) return;
+      ptr.x = (e.clientX / window.innerWidth) * 2 - 1;
+      ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(ptr, activeCamera);
+      const hits = raycaster.intersectObjects(pickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.eqTag) highlightLineOrTag(hits[0].object.userData.eqTag);
+      else { clearHighlight(); document.getElementById('inspector').style.display = 'none'; requestRender(); }
+    });
+
+    // Event bindings
+    document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setVisualMode(b.dataset.mode)));
+    document.querySelectorAll('.view-btn').forEach((b) => b.addEventListener('click', () => setCameraView(b.dataset.view)));
+    document.getElementById('btn-ortho').addEventListener('click', toggleOrtho);
+    document.getElementById('btn-section').addEventListener('click', toggleSectionCut);
+    document.getElementById('btn-labels').addEventListener('click', () => {
+      state.labels = !state.labels;
+      layerGroups['Tag Labels'].visible = state.labels;
+      document.getElementById('btn-labels').classList.toggle('active', state.labels);
+      requestRender();
+    });
+    document.getElementById('btn-layers').addEventListener('click', () => {
+      const lp = document.getElementById('layers-panel');
+      lp.style.display = lp.style.display === 'block' ? 'none' : 'block';
+    });
+    document.getElementById('btn-close-layers').addEventListener('click', () => { document.getElementById('layers-panel').style.display = 'none'; });
+    document.getElementById('btn-close-inspector').addEventListener('click', () => { document.getElementById('inspector').style.display = 'none'; });
+    document.getElementById('btn-spec').addEventListener('click', () => {
+      const sd = document.getElementById('spec-drawer');
+      const open = sd.style.display !== 'flex';
+      sd.style.display = open ? 'flex' : 'none';
+      document.getElementById('btn-spec').classList.toggle('active', open);
+    });
+    document.getElementById('btn-close-spec').addEventListener('click', () => {
+      document.getElementById('spec-drawer').style.display = 'none';
+      document.getElementById('btn-spec').classList.remove('active');
+    });
+    document.getElementById('btn-toggle-tb').addEventListener('click', (e) => {
+      const b = document.getElementById('tb-body');
+      const h = b.style.display === 'none';
+      b.style.display = h ? 'grid' : 'none';
+      e.currentTarget.textContent = h ? '_' : '+';
+    });
+    document.getElementById('btn-hide-ui').addEventListener('click', () => toggleHud(false));
+    document.getElementById('btn-restore-ui').addEventListener('click', () => toggleHud(true));
+    document.getElementById('btn-export').addEventListener('click', () => {
+      drawScene();
+      const link = document.createElement('a');
+      link.download = 'DWG-TK-FISIKA-UGM-0001_REV1A_STD_PIPING.png';
+      link.href = renderer.domElement.toDataURL('image/png');
+      link.click();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'r' && flightProgress === 0) setCameraView('iso');
+      if (k === 'h') toggleHud(!state.hudVisible);
+      if (k === 's') toggleSectionCut();
+      if (k === 'p') document.getElementById('btn-spec').click();
+    });
+
+    let resizePending = false;
+    function resizeViewer() {
+      if (laptopStage?.dataset.mediaCover) {
+        resizePending = true;
+        return;
+      }
+      resizePending = false;
+      const w = window.innerWidth, h = window.innerHeight, a = w / h;
+      perspCam.aspect = a; perspCam.updateProjectionMatrix();
+      orthoCam.left = (-frustumSize * a) / 2; orthoCam.right = (frustumSize * a) / 2;
+      orthoCam.top = frustumSize / 2; orthoCam.bottom = -frustumSize / 2;
+      orthoCam.updateProjectionMatrix();
+      sizeRenderer(w, h);
+      fitOverview();
+      projectFlight?.resize();
+      requestRender();
+    }
+    window.addEventListener('resize', resizeViewer);
+
+    if (laptopStage) {
+      const bounds = new THREE.Box3();
+      // The CAD grid and foundation extend beyond the actual equipment.
+      for (const [name, layer] of Object.entries(layerGroups)) {
+        if (['Civil / Foundations', 'Electrical Signal Lines', 'Tag Labels'].includes(name)) continue;
+        bounds.expandByObject(layer);
+      }
+      if (!bounds.isEmpty()) overviewBounds = bounds.getBoundingSphere(new THREE.Sphere());
+      scene.updateMatrixWorld(true);
+      const vertex = new THREE.Vector3();
+      const localTransform = new THREE.Matrix4();
+      for (const layer of Object.values(layerGroups)) {
+        const outlines = [];
+        layer.traverseVisible(object => {
+          if (object.isLineSegments && object.material === matEdge) outlines.push(object);
+        });
+        if (outlines.length < 2) continue;
+        const points = new Float32Array(outlines.reduce((sum, outline) =>
+          sum + outline.geometry.attributes.position.count * 3, 0));
+        const inverseLayer = layer.matrixWorld.clone().invert();
+        let offset = 0;
+        for (const outline of outlines) {
+          const positions = outline.geometry.attributes.position;
+          localTransform.multiplyMatrices(inverseLayer, outline.matrixWorld);
+          for (let index = 0; index < positions.count; index++) {
+            vertex.fromBufferAttribute(positions, index).applyMatrix4(localTransform).toArray(points, offset);
+            offset += 3;
+          }
+          outline.removeFromParent();
+          outline.geometry.dispose();
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(points, 3));
+        const batch = new THREE.LineSegments(geometry, matEdge);
+        batch.renderOrder = 2;
+        layer.add(batch);
+      }
+
+      // Batch the embedded view by layer, material and tag so picking and highlighting still work.
+      const replacements = new Map();
+      const normalMatrix = new THREE.Matrix3();
+      for (const layer of Object.values(layerGroups)) {
+        const groups = new Map();
+        layer.traverseVisible(mesh => {
+          if (!mesh.isMesh || mesh.children.length || mesh.renderOrder || Array.isArray(mesh.material)) return;
+          const { material, geometry } = mesh;
+          if (material.transparent || material.map || material.vertexColors || material === mats.vesselCut ||
+              !geometry.index || !geometry.attributes.normal) return;
+          const key = material.id + ':' + (mesh.userData.eqTag ?? '');
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(mesh);
+        });
+
+        const inverseLayer = layer.matrixWorld.clone().invert();
+        for (const meshes of groups.values()) {
+          if (meshes.length < 2) continue;
+          const vertexCount = meshes.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count, 0);
+          const indexCount = meshes.reduce((sum, mesh) => sum + mesh.geometry.index.count, 0);
+          const positions = new Float32Array(vertexCount * 3);
+          const normals = new Float32Array(vertexCount * 3);
+          const indices = vertexCount <= 65536 ? new Uint16Array(indexCount) : new Uint32Array(indexCount);
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+          geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+          const batch = new THREE.Mesh(geometry, meshes[0].material);
+          batch.userData = meshes[0].userData;
+          let vertexOffset = 0, indexOffset = 0;
+
+          for (const mesh of meshes) {
+            const { position, normal } = mesh.geometry.attributes;
+            localTransform.multiplyMatrices(inverseLayer, mesh.matrixWorld);
+            normalMatrix.getNormalMatrix(localTransform);
+            for (let i = 0; i < position.count; i++) {
+              const offset = (vertexOffset + i) * 3;
+              vertex.fromBufferAttribute(position, i).applyMatrix4(localTransform).toArray(positions, offset);
+              vertex.fromBufferAttribute(normal, i).applyNormalMatrix(normalMatrix).toArray(normals, offset);
+            }
+            for (let i = 0; i < mesh.geometry.index.count; i++) {
+              indices[indexOffset++] = vertexOffset + mesh.geometry.index.getX(i);
+            }
+            vertexOffset += position.count;
+            if (mesh.userData.eqTag) replacements.set(mesh, batch);
+            mesh.removeFromParent();
+          }
+          layer.add(batch);
+        }
+      }
+      const replaceMeshes = meshes => [...new Set(meshes.map(mesh => replacements.get(mesh) ?? mesh))];
+      pickableMeshes.splice(0, pickableMeshes.length, ...replaceMeshes(pickableMeshes));
+      for (const [line, meshes] of lineMeshesMap) lineMeshesMap.set(line, replaceMeshes(meshes));
+    }
+
+    toggleHud(false);
+    document.getElementById('btn-restore-ui').style.display = 'none';
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    setCameraView('iso');
+    const projectFlight = laptopStage ? createProjectFlight({
+      scene, camera: perspCam, controls, anisotropy: renderer.capabilities.getMaxAnisotropy(),
+      render: requestRender, addContactShadow,
+    }) : null;
+    if (laptopStage) renderer.domElement.style.touchAction = 'pan-y';
+    let orbitTimer = 0;
+    let resumeTimer = 0;
+    let interacting = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const orbitOffset = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+
+    function syncViewer() {
+      if (resizePending && !laptopStage?.dataset.mediaCover) resizeViewer();
+      const cameraProgress = laptopStage?.dataset.projectCamera;
+      if (cameraProgress !== undefined) projectFlight?.preload();
+      const next = Number(cameraProgress ?? 0);
+      if (visible && !document.hidden && laptopStage?.dataset.wtpMode === 'screen' && next !== flightProgress) {
+        if (flightProgress === 0 && next > 0) {
+          document.getElementById('inspector').style.display = 'none';
+          clearHighlight();
+        }
+        flightProgress = next;
+        projectFlight?.move(next);
+      }
+      requestRender();
+      const atProject = flightProgress === 0 || flightProgress === 1;
+      const shouldRotate = atProject && visible && !document.hidden && !reduced.matches && !interacting &&
+        laptopStage?.dataset.wtpMode === 'screen';
+      if (!shouldRotate) {
+        clearInterval(orbitTimer);
+        orbitTimer = 0;
+      } else if (!orbitTimer) {
+        orbitTimer = setInterval(() => {
+          orbitOffset.copy(activeCamera.position).sub(controls.target).applyAxisAngle(up, .005);
+          activeCamera.position.copy(controls.target).add(orbitOffset);
+          controls.update();
+        }, 50);
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerdown', () => {
+      clearTimeout(resumeTimer);
+      interacting = true;
+      syncViewer();
+    });
+    function resumeAfterIdle() {
+      if (!interacting) return;
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        interacting = false;
+        syncViewer();
+      }, 2000);
+    }
+    window.addEventListener('pointerup', resumeAfterIdle);
+    window.addEventListener('pointercancel', resumeAfterIdle);
+    window.addEventListener('blur', resumeAfterIdle);
+    document.addEventListener('visibilitychange', syncViewer);
+    reduced.addEventListener('change', syncViewer);
+    if (laptopStage) {
+      const modeObserver = new MutationObserver(syncViewer);
+      modeObserver.observe(laptopStage, { attributes: true, attributeFilter: ['data-wtp-mode', 'data-project-camera'] });
+      const visibilityObserver = new parent.IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncViewer();
+      });
+      visibilityObserver.observe(laptopStage);
+      window.addEventListener('pagehide', () => {
+        cameraFocus?.dispose();
+        cameraFocus = undefined;
+        clearInterval(orbitTimer);
+        clearTimeout(resumeTimer);
+        modeObserver.disconnect();
+        visibilityObserver.disconnect();
+      }, { once: true });
+      window.addEventListener('wheel', event => {
+        if (event.ctrlKey || !event.deltaY || event.defaultPrevented) return;
+        event.preventDefault();
+        const wheel = new parent.WheelEvent('wheel', {
+          bubbles: true, cancelable: true,
+          deltaX: event.deltaX, deltaY: event.deltaY, deltaMode: event.deltaMode,
+        });
+        // Keep the gesture in the parent's scroll pipeline, with a native fallback.
+        if (embed.dispatchEvent(wheel)) {
+          const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? parent.innerHeight : 1;
+          parent.scrollBy(0, event.deltaY * unit);
+        }
+      }, { passive: false });
+    }
+    syncViewer();
+  </script>
+</body>
+</html>

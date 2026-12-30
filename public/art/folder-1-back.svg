@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" overflow="visible" style="display: block;" width="548.119" height="448.413" viewBox="0 0 548.119 448.413" fill="none"><g id="Frame 83" filter="url(#filter0_d_0_11)"><path id="Exclude" d="M524.424 392.343C524.424 408.598 511.246 421.776 494.991 421.776H53.1267C36.8713 421.776 23.6936 408.598 23.6936 392.343V100.22C23.6936 83.9642 36.8713 70.7866 53.1267 70.7866H239.627C247.816 70.7866 255.634 67.3753 261.204 61.3724L290.158 30.1645C295.728 24.1616 303.546 20.7503 311.735 20.7503H494.991C511.246 20.7503 524.424 33.928 524.424 50.1834V392.343Z" fill="#4CA5F8" />
+</g><defs>
+<filter id="filter0_d_0_11" x="-8.91247e-07" y="7.15256e-07" width="548.12" height="448.413" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix" />
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+<feOffset dy="2.94331" />
+<feGaussianBlur stdDeviation="11.8468" />
+<feComposite in2="hardAlpha" operator="out" />
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0" />
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_11" />
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_11" result="shape" />
+</filter>
+<radialGradient id="paint0_radial_0_11" cx="0" cy="0" r="1" gradientTransform="matrix(135.108 -127.158 126.661 135.447 309.299 268.896)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6420FF" />
+<stop offset="1" stop-color="#6420FF" stop-opacity="0" />
+</radialGradient>
+<radialGradient id="paint1_radial_0_11" cx="0" cy="0" r="1" gradientTransform="matrix(101.353 183.106 -182.599 101.803 346.522 86.259)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00C4CC" />
+<stop offset="1" stop-color="#00C4CC" stop-opacity="0" />
+</radialGradient>
+<radialGradient id="paint2_radial_0_11" cx="0" cy="0" r="1" gradientTransform="matrix(142.32 -115.429 52.8735 65.6251 309.294 268.894)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6420FF" />
+<stop offset="1" stop-color="#6420FF" stop-opacity="0" />
+</radialGradient>
+<radialGradient id="paint3_radial_0_11" cx="0" cy="0" r="1" gradientTransform="matrix(55.7961 180.604 -301.662 93.9797 380.295 95.0449)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00C4CC" />
+<stop offset="1" stop-color="#00C4CC" stop-opacity="0" />
+</radialGradient>
+<linearGradient id="paint4_linear_0_11" x1="274.06" y1="136.275" x2="274.06" y2="421.408" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.58" />
+<stop offset="0.985577" stop-color="white" />
+</linearGradient>
+<path id="stroke0_0_11" d="M379.361 304.034C445.088 311.225 504.221 263.598 511.436 197.658C518.65 131.718 471.215 72.4312 405.489 65.2398C339.762 58.0484 280.629 105.675 273.414 171.615C266.2 237.555 313.635 296.842 379.361 304.034Z" />
+</defs>
+</svg>

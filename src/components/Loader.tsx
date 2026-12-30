@@ -1,50 +1,50 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 
 export default function Loader() {
-  const [done, setDone] = useState(false)
-  const [count, setCount] = useState(0)
-
+  const [state, setState] = useState<'loading' | 'leaving' | 'done'>(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash
+      ? 'done'
+      : 'loading',
+  )
   useEffect(() => {
-    const start = performance.now()
-    let raf = 0
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / 1400)
-      // ease-out
-      setCount(Math.round((1 - Math.pow(1 - p, 3)) * 100))
-      if (p < 1) raf = requestAnimationFrame(tick)
-      else setTimeout(() => setDone(true), 350)
+    if (state === 'done') return
+    if (state === 'leaving') {
+      const id = window.setTimeout(() => setState('done'), 320)
+      return () => clearTimeout(id)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [])
-
+    let live = true
+    const image = new Image()
+    image.src = '/art/jellyfish.webp'
+    const deadline = window.setTimeout(() => setState('leaving'), 2000)
+    const firstBeat = new Promise<void>((resolve) => window.setTimeout(resolve, 420))
+    Promise.allSettled([image.decode(), firstBeat]).then(() => {
+      if (live) setState('leaving')
+    })
+    return () => {
+      live = false
+      clearTimeout(deadline)
+    }
+  }, [state])
+  if (state === 'done') return null
   return (
-    <AnimatePresence>
-      {!done && (
-        <motion.div
-          exit={{ y: '-100%' }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[2000] flex flex-col items-center justify-center bg-[#08172c]"
-        >
-          <motion.span
-            className="font-display text-2xl font-semibold text-white"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            Alfi Al Faizi
-          </motion.span>
-          <div className="mt-6 h-px w-56 overflow-hidden bg-white/10">
-            <motion.div
-              className="h-full bg-gradient-to-r from-[#2e7cf6] to-[#3fa7ff]"
-              style={{ width: `${count}%` }}
-            />
-          </div>
-          <span className="mt-4 font-serif-4 text-sm tabular-nums text-[#c7d4ea]/70">
-            {count}%
-          </span>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div className={'loader ' + state} role="status" aria-label="Memuat portofolio">
+      <svg viewBox="0 0 160 160" aria-hidden="true">
+        <defs>
+          <filter id="liquid">
+            <feGaussianBlur stdDeviation="3" />
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" />
+          </filter>
+        </defs>
+        <g filter="url(#liquid)" fill="#edebe3">
+          <g className="beads">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <g key={i} transform={'rotate(' + 45 * i + ' 80 80)'}>
+                <circle cx="80" cy="44" r="12" style={{ animationDelay: i * -0.21 + 's' }} />
+              </g>
+            ))}
+          </g>
+        </g>
+      </svg>
+    </div>
   )
 }

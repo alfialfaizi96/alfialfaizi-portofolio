@@ -159,14 +159,22 @@ export function bindExperienceSnap(
 
   motion.add(canSnap.media, () => {
     experience.dataset.sequence = 'true'
+    const revealStart = .54
+    const revealEnd = .73
     let openCount = 0
+    let lastOpacity = ''
     const paint = ({ progress }: ScrollTrigger) => {
-      const night = gsap.utils.clamp(0, 1, (progress - .25) / .58)
-      stage.style.setProperty('--experience-night', night.toFixed(3))
+      // Keep the opening composition and the finished dark scene on screen.
+      const night = gsap.utils.clamp(0, 1, (progress - revealStart) / (revealEnd - revealStart))
+      const opacity = night.toFixed(3)
+      if (opacity !== lastOpacity) {
+        stage.style.setProperty('--experience-night', opacity)
+        lastOpacity = opacity
+      }
       const tone = night >= .62 ? 'dark' : 'light'
       if (experience.dataset.tone !== tone) experience.dataset.tone = tone
 
-      const count = gsap.utils.clamp(0, folderControls.length, Math.floor((progress - .48) / .1) + 1)
+      const count = gsap.utils.clamp(0, folderControls.length, Math.floor((progress - revealStart) / .06) + 1)
       if (openCount !== count) {
         openCount = count
         revealFolders(count)

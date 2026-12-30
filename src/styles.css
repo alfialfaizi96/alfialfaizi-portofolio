@@ -393,7 +393,7 @@ body:has(.experience[data-tone='dark']) .navigation[data-section='experience'] {
   --experience-icon: #324e60;
   --experience-icon-line: #ccd6dd;
   --experience-icon-open: #ecf4fa;
-  --experience-travel: clamp(1250px, 250svh, 2550px);
+  --experience-travel: clamp(1500px, 330svh, 3300px);
   position: relative;
   min-height: 88svh;
   background: var(--paper);

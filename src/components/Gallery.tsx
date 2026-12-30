@@ -39,9 +39,9 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
     rotateX = useTransform(progress, [0.15, 1], [25, 4])
   const rotateZ = useTransform(progress, [0.15, 1], [15, 2]),
     z = useTransform(progress, [0.15, 1], [-800, 0])
-  const a = useTransform(progress, [0.15, 1], ['0%', '-40%']),
-    b = useTransform(progress, [0.15, 1], ['-40%', '10%'])
-  const d = useTransform(progress, [0.15, 1], ['-30%', '20%'])
+  const a = useTransform(progress, [0.15, 1], ['0%', '-18%']),
+    b = useTransform(progress, [0.15, 1], ['-18%', '13%'])
+  const d = useTransform(progress, [0.15, 1], ['-13%', '18%'])
   const width = useTransform(progress, [0, 0.15], ['91%', '100%']),
     radius = useTransform(progress, [0, 0.15], [32, 0])
   const columns = [a, b, a, d]
@@ -92,21 +92,13 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
             style={still ? undefined : { rotateX, rotateY, rotateZ, z }}
           >
             {columns.map((y, col) => {
-              const original = featured.filter((_, index) => index % columns.length === col)
-              const sequence = still
-                ? original
-                : [
-                    ...original,
-                    featured[(col + 2) % featured.length],
-                    featured[(col + 7) % featured.length],
-                    ...original,
-                  ]
+              const works = featured.filter((_, index) => index % columns.length === col)
               return (
                 <motion.div key={col} className="photo-strip" style={still ? undefined : { y }}>
-                  {sequence.map((i, n) => (
+                  {works.map((i) => (
                     <button
                       type="button"
-                      key={n}
+                      key={photos[i].src}
                       className="photo"
                       onClick={() => show(i)}
                       aria-label={'Buka karya ' + photos[i].title}

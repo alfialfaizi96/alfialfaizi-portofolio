@@ -13,7 +13,10 @@ import { photos } from '../data/media'
 import { projects } from '../data/portfolio'
 import { pageScroll } from '../scroll'
 
+const columnCount = 7
 const featured = photos.flatMap((work, index) => (work.featured ? [index] : []))
+const supporting = photos.flatMap((work, index) => (work.featured ? [] : [index]))
+const galleryOrder = [...supporting.slice(0, columnCount), ...featured, ...supporting.slice(columnCount)]
 
 export default function Gallery({ embeddedProgress }: { embeddedProgress?: MotionValue<number> }) {
   const track = useRef<HTMLElement>(null)
@@ -44,7 +47,7 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
   const d = useTransform(progress, [0.15, 1], ['-13%', '18%'])
   const width = useTransform(progress, [0, 0.15], ['91%', '100%']),
     radius = useTransform(progress, [0, 0.15], [32, 0])
-  const columns = [a, b, a, d]
+  const columns = [a, b, d, a, b, d, a]
   const photo = photos[selected]
   function show(i: number) {
     setSelected(i)
@@ -92,7 +95,7 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
             style={still ? undefined : { rotateX, rotateY, rotateZ, z }}
           >
             {columns.map((y, col) => {
-              const works = featured.filter((_, index) => index % columns.length === col)
+              const works = galleryOrder.filter((_, index) => index % columnCount === col)
               return (
                 <motion.div key={col} className="photo-strip" style={still ? undefined : { y }}>
                   {works.map((i) => (
@@ -105,7 +108,7 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
                       tabIndex={still ? 0 : -1}
                     >
                       <img
-                        src={photos[i].src}
+                        src={photos[i].src.replace('/media/archive/', '/media/archive/previews/')}
                         alt={photos[i].alt}
                         loading={near ? 'eager' : 'lazy'}
                         decoding="async"

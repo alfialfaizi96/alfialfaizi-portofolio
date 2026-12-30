@@ -35,10 +35,13 @@
 .project-scroll[data-reduced='true'] .gallery-embedded .gallery-window { height: auto; width: min(100% - 2 * var(--gutter), 1470px); margin: 0; overflow: visible; background: transparent; }
 .project-scroll[data-reduced='true'] .gallery-embedded .gallery-window::after { display: none; }
 .project-scroll[data-reduced='true'] .gallery-embedded .gallery-matrix { position: static; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; transform: none; }
-.project-scroll[data-reduced='true'] .gallery-embedded .photo-strip { width: 100%; gap: 10px; }
+.project-scroll[data-reduced='true'] .gallery-embedded .photo-strip { display: contents; }
 .project-scroll[data-reduced='true'] .project-instruction { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .project-scroll .shelf-body { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+  .project-scroll[data-reduced='true'] .gallery-embedded .gallery-matrix { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-height: 590px) and (max-width: 599px) {
   .project-scroll:not([data-reduced='true']) .laptop-canvas,

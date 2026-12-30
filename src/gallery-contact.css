@@ -58,8 +58,8 @@
   transform-origin: center;
 }
 .photo-strip {
-  width: 25%;
-  flex: none;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: clamp(8px, 1.25vw, 22px);
@@ -616,7 +616,6 @@ footer a {
     gap: 9px;
   }
   .photo-strip {
-    width: 25%;
     gap: 9px;
   }
   .photo {
@@ -760,8 +759,7 @@ footer a {
     transform: none;
   }
   .photo-strip {
-    width: 100%;
-    gap: 10px;
+    display: contents;
   }
   .holo-card {
     transform: none !important;

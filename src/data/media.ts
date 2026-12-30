@@ -1,5 +1,12 @@
 export const photos = [
   {
+    src: "/media/potret-senja.webp",
+    title: "Potret menjelang malam",
+    alt: "Dua orang berdiri di luar ruangan dengan latar pepohonan dan langit senja.",
+    caption: "Fotografi potret dari portofolio Figma",
+    focus: "54% 43%",
+  },
+  {
     src: "/media/basket-pertandingan.webp",
     title: "Di bawah ring",
     alt: "Pemain basket melompat ke arah ring di tengah pertandingan.",
@@ -47,12 +54,5 @@ export const photos = [
     alt: "Fasad putih berpola segitiga dibingkai pepohonan.",
     caption: "Dokumentasi arsitektur kampus",
     focus: "50% 44%",
-  },
-  {
-    src: "/media/basket-lompatan.webp",
-    title: "Lompatan di studio",
-    alt: "Pemain basket berseragam biru melompat sambil memegang bola.",
-    caption: "Potret olahraga",
-    focus: "50% 52%",
   },
 ]

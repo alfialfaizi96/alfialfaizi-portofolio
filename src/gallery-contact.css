@@ -118,6 +118,27 @@
   background: #04090de8;
   backdrop-filter: blur(6px);
 }
+[data-desktop-preview] .lightbox::backdrop {
+  backdrop-filter: none;
+}
+.gallery-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+  width: min(calc(100% - 2 * var(--gutter)), 116svh);
+  margin-top: 10svh;
+}
+.gallery-preview-grid .photo img {
+  backface-visibility: visible;
+  transition: none;
+}
+.gallery-preview-grid .photo:hover img,
+.gallery-preview-grid .photo:focus-visible img {
+  transform: none;
+}
+.project-scroll[data-reduced='true'] .gallery-preview-grid {
+  margin-top: 0;
+}
 .photo-dialog {
   padding: clamp(12px, 2vw, 26px);
 }

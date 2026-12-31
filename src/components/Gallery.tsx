@@ -10,6 +10,7 @@ import {
   type MotionValue,
 } from 'framer-motion'
 import { photos } from '../data/media'
+import { desktopPreview } from '../desktop-preview'
 import { projects } from '../data/portfolio'
 import { pageScroll } from '../scroll'
 
@@ -17,12 +18,15 @@ const columnCount = 5
 const featured = photos.flatMap((work, index) => (work.featured ? [index] : []))
 const supporting = photos.flatMap((work, index) => (work.featured ? [] : [index]))
 const galleryOrder = [...supporting.slice(0, columnCount), ...featured, ...supporting.slice(columnCount)]
+const previewOrder = [...featured, ...supporting].slice(0, columnCount * 2)
+const previewSrc = (src: string) => src.replace('/media/archive/', '/media/archive/previews/')
 
 export default function Gallery({ embeddedProgress }: { embeddedProgress?: MotionValue<number> }) {
   const track = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [selected, setSelected] = useState(0)
-  const still = useReducedMotion()
+  const reduced = useReducedMotion()
+  const still = desktopPreview || reduced
   const near = useInView(track, { once: true, margin: '800px 0px' })
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const embeddedScroll = useTransform(
@@ -77,6 +81,23 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
       lockScroll(false)
     }
   }, [])
+  function renderPhoto(i: number) {
+    const work = photos[i]
+    return (
+      <button
+        type="button"
+        key={work.src}
+        className="photo"
+        onClick={() => show(i)}
+        aria-label={'Buka karya ' + work.title}
+        tabIndex={still ? 0 : -1}
+      >
+        <img src={previewSrc(work.src)} alt={work.alt} loading={near ? 'eager' : 'lazy'} decoding="async" />
+        <span>{work.title}</span>
+      </button>
+    )
+  }
+
   return (
     <section ref={track} className={embeddedProgress ? 'gallery gallery-embedded' : 'gallery'} id="media" aria-labelledby="media-title">
       <div className="gallery-pin">
@@ -86,41 +107,22 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
             Lihat semua karya <span aria-hidden="true">↗</span>
           </button>
         </div>
-        <motion.div
-          className="gallery-window"
-          style={still ? undefined : { width, borderRadius: radius }}
-        >
-          <motion.div
-            className="gallery-matrix"
-            style={still ? undefined : { rotateX, rotateY, rotateZ, z }}
-          >
-            {columns.map((y, col) => {
-              const works = galleryOrder.filter((_, index) => index % columnCount === col)
-              return (
-                <motion.div key={col} className="photo-strip" style={still ? undefined : { y }}>
-                  {works.map((i) => (
-                    <button
-                      type="button"
-                      key={photos[i].src}
-                      className="photo"
-                      onClick={() => show(i)}
-                      aria-label={'Buka karya ' + photos[i].title}
-                      tabIndex={still ? 0 : -1}
-                    >
-                      <img
-                        src={photos[i].src.replace('/media/archive/', '/media/archive/previews/')}
-                        alt={photos[i].alt}
-                        loading={near ? 'eager' : 'lazy'}
-                        decoding="async"
-                      />
-                      <span>{photos[i].title}</span>
-                    </button>
-                  ))}
-                </motion.div>
-              )
-            })}
+        {desktopPreview ? (
+          <div className="gallery-preview-grid">{previewOrder.map(renderPhoto)}</div>
+        ) : (
+          <motion.div className="gallery-window" style={still ? undefined : { width, borderRadius: radius }}>
+            <motion.div className="gallery-matrix" style={still ? undefined : { rotateX, rotateY, rotateZ, z }}>
+              {columns.map((y, col) => {
+                const works = galleryOrder.filter((_, index) => index % columnCount === col)
+                return (
+                  <motion.div key={col} className="photo-strip" style={still ? undefined : { y }}>
+                    {works.map(renderPhoto)}
+                  </motion.div>
+                )
+              })}
+            </motion.div>
           </motion.div>
-        </motion.div>
+        )}
         <div className="gallery-foot wrap">
           <span>Publikasi, dokumentasi, dan desain</span>
           <span>{photos.length} karya</span>
@@ -154,7 +156,7 @@ export default function Gallery({ embeddedProgress }: { embeddedProgress?: Motio
               Tutup ×
             </button>
           </div>
-          <img className="lightbox-img" src={photo.src} alt={photo.alt} loading="lazy" />
+          <img className="lightbox-img" src={desktopPreview ? previewSrc(photo.src) : photo.src} alt={photo.alt} loading="lazy" />
           <div className="lightbox-meta" aria-live="polite">
             <div>
               <h3 id="photo-title">{photo.title}</h3>

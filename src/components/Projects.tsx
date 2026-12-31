@@ -33,12 +33,14 @@ export default function Projects() {
   const [displayed, setDisplayed] = useState<'water' | 'aircraft' | null>('water')
   const media = useRef<HTMLDivElement>(null)
   const [inside, setInside] = useState(false)
+  const [project3D, setProject3D] = useState(true)
 
   useLayoutEffect(() => {
     const el = track.current
     const laptopStage = stage.current
     if (!el || !laptopStage) return
     if (reduced) {
+      setProject3D(true)
       opening.set(1)
       zoom.set(0)
       chapterProgress.set(0)
@@ -59,6 +61,7 @@ export default function Projects() {
       let interactive = false
       let lastDisplayed: typeof displayed = 'water'
       let cameraProgress = ''
+      let project3DActive = true
       const paintPortal = () => {
         const reveal = Math.min(1, Math.max(0, state.chapter - projects.length + 1))
         const covered = reveal > 0
@@ -66,7 +69,7 @@ export default function Projects() {
           if (covered) {
             const cover = reveal === 1 ? 'full' : 'partial'
             if (laptopStage.dataset.mediaCover !== cover) laptopStage.dataset.mediaCover = cover
-            if (reveal < 1) {
+            if (reveal < 1 && !desktopPreview) {
               laptopStage.style.setProperty('--project-exit-blur', (reveal * 10).toFixed(2) + 'px')
             }
           } else {
@@ -75,6 +78,15 @@ export default function Projects() {
           }
           if (media.current) media.current.style.transform = 'translateY(' + (100 - reveal * 100) + '%)'
           lastMediaReveal = reveal
+        }
+        // The gallery is fully covering the laptop here. Restore 3D before it slides away on reverse.
+        if (desktopPreview) {
+          const keepProject3D = state.chapter < projects.length + .5
+          if (keepProject3D !== project3DActive) {
+            project3DActive = keepProject3D
+            if (!keepProject3D) setWebgl(null)
+            setProject3D(keepProject3D)
+          }
         }
         if (state.chapter >= -.15 || cameraProgress) {
           const next = Math.max(0, Math.min(1, state.chapter)).toFixed(5)
@@ -192,6 +204,7 @@ export default function Projects() {
       laptopStage.style.removeProperty('--project-exit-blur')
       delete laptopStage.dataset.projectCamera
       setDisplayed('water')
+      setProject3D(true)
       media.current?.style.removeProperty('transform')
       if (portal.current) {
         portal.current.style.removeProperty('opacity')
@@ -221,7 +234,7 @@ export default function Projects() {
           <div className="product-light" />
           <div className="project-title wrap"><h2 id="projects-heading">Project</h2></div>
           <div className="model-backup" aria-hidden="true"><div className="backup-case" /></div>
-          {close && <Suspense fallback={null}><Laptop onReady={setWebgl} opening={opening} zoom={zoom} /></Suspense>}
+          {close && project3D && <Suspense fallback={null}><Laptop onReady={setWebgl} opening={opening} zoom={zoom} /></Suspense>}
           <div className="project-instruction wrap" inert={inside}>
             <p>Instalasi pengolahan air.</p>
             <button className="text-link" onClick={selectProject}>Langsung ke proyek ↘</button>
@@ -232,7 +245,7 @@ export default function Projects() {
               <button type="button" className="text-link" aria-pressed={displayed === 'aircraft'} onClick={() => showModel('aircraft')}>Rasayana Racing Plane</button>
             </div>}
             <div className="project-display" inert={!reduced && displayed === null}>
-              {viewerClose && (
+              {viewerClose && project3D && (
                 <iframe
                   className="wtp-screen"
                   src={desktopPreview ? '/wtp/index.html?quality=preview' : '/wtp/index.html'}

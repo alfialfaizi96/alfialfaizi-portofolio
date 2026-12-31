@@ -103,6 +103,9 @@
     filter: blur(var(--project-exit-blur, 0px)) !important;
   }
 }
+[data-desktop-preview] .project-scroll [data-media-cover='full'] :is(.laptop-canvas, .model-backup, .project-display) {
+  visibility: hidden;
+}
 .project-scroll [data-media-cover] .project-portal:not([inert]) .project-display,
 .project-scroll [data-media-cover] .wtp-copy {
   pointer-events: none;

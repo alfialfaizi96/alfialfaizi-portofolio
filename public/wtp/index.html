@@ -708,6 +708,7 @@
 
     function createControls(cam) {
       const c = new OrbitControls(cam, renderer.domElement);
+      if (previewQuality) renderer.domElement.style.touchAction = 'pan-y';
       c.enableDamping = false;
       c.target.set(1.5, 2.8, 0.4);
       c.maxPolarAngle = Math.PI / 2 - 0.015;

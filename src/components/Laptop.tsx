@@ -289,6 +289,7 @@ export default function Laptop({ onReady, opening, zoom }: { onReady: (ready: bo
       restoreDisplay?.()
       if (model) release(model)
       renderer.dispose()
+      if (desktopPreview) renderer.forceContextLoss()
       renderer.domElement.remove()
     }
   }, [onReady, opening, zoom])

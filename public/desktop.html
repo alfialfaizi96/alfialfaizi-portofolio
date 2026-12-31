@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#080808" />
+    <title>Portofolio Alfi Al Faizi · Tampilan desktop</title>
+    <style>
+      body {
+        margin: 0;
+        background: #080808;
+        color: #f1f3ef;
+        font-family: Arial, sans-serif;
+      }
+
+      #viewport {
+        display: grid;
+        place-items: center;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      #desktop {
+        position: relative;
+        overflow: hidden;
+        width: 0;
+        height: 0;
+        background: #171c20;
+      }
+
+      iframe {
+        position: absolute;
+        inset: 0 auto auto 0;
+        display: block;
+        border: 0;
+        transform-origin: top left;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="viewport">
+      <div id="desktop">
+        <iframe title="Portofolio Alfi Al Faizi dalam tampilan desktop" width="1440" height="900"></iframe>
+      </div>
+      <noscript><a href="/">Buka portofolio</a></noscript>
+    </main>
+    <script>
+      const viewport = document.getElementById('viewport')
+      const desktop = document.getElementById('desktop')
+      const frame = desktop.querySelector('iframe')
+      const width = Number(frame.width)
+      const height = Number(frame.height)
+
+      function fitDesktop() {
+        const scale = Math.min(1, viewport.clientWidth / width, viewport.clientHeight / height)
+        desktop.style.width = width * scale + 'px'
+        desktop.style.height = height * scale + 'px'
+        frame.style.transform = 'scale(' + scale + ')'
+      }
+
+      fitDesktop()
+      new ResizeObserver(fitDesktop).observe(viewport)
+      frame.src = '/' + location.hash
+    </script>
+  </body>
+</html>

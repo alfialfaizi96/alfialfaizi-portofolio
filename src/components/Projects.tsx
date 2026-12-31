@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import Gallery from './Gallery'
 import { projects } from '../data/portfolio'
+import { desktopPreview } from '../desktop-preview'
 import { bindScrollStops, pageScroll, sectionTravelEase } from '../scroll'
 import './project-scroll.css'
 
@@ -231,7 +232,13 @@ export default function Projects() {
               <button type="button" className="text-link" aria-pressed={displayed === 'aircraft'} onClick={() => showModel('aircraft')}>Rasayana Racing Plane</button>
             </div>}
             <div className="project-display" inert={!reduced && displayed === null}>
-              {viewerClose && <iframe className="wtp-screen" src="/wtp/index.html" title="Lingkungan 3D instalasi pengolahan air dan Rasayana Racing Plane" />}
+              {viewerClose && (
+                <iframe
+                  className="wtp-screen"
+                  src={desktopPreview ? '/wtp/index.html?quality=preview' : '/wtp/index.html'}
+                  title="Lingkungan 3D instalasi pengolahan air dan Rasayana Racing Plane"
+                />
+              )}
             </div>
             <article ref={copy} className="wtp-copy study-copy" inert={displayed !== 'water'} hidden={!!reduced && displayed !== 'water'}>
               <span className="subject">{waterProject.field}</span>

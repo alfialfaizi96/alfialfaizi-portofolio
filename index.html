@@ -4,8 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      if (new URLSearchParams(location.search).get('view') === 'desktop') {
+      const view = new URLSearchParams(location.search).get('view')
+      if (view === 'desktop') {
         location.replace('/desktop.html' + location.hash)
+      } else if (view === 'desktop-frame') {
+        document.documentElement.dataset.desktopPreview = 'true'
       }
     </script>
     <meta name="theme-color" content="#075898" />

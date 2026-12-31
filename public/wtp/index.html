@@ -675,12 +675,14 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(PALETTES.model.bg);
 
+    const previewQuality = new URLSearchParams(location.search).get('quality') === 'preview';
+    const maxPixelRatio = previewQuality ? 1 : 1.25;
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !previewQuality,
       powerPreference: 'default'
     });
     function sizeRenderer(w, h) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1_250_000 / Math.max(1, w * h))));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio, Math.sqrt(1_250_000 / Math.max(1, w * h))));
       renderer.setSize(w, h);
     }
     sizeRenderer(window.innerWidth, window.innerHeight);

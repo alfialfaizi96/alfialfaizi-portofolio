@@ -1,10 +1,12 @@
 import { useRef } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { desktopPreview } from '../desktop-preview'
 
 export default function About() {
   const section = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] })
-  const still = useReducedMotion()
+  const reducedMotion = useReducedMotion()
+  const still = desktopPreview || reducedMotion
   const inView = useInView(section, { initial: true })
   // Parallax Scrolling by Osmo. Each depth plane follows the same native scroll.
   const distant = useTransform(scrollYProgress, [0, 1], ['0%', '7%'])
@@ -15,7 +17,7 @@ export default function About() {
   const title = useTransform(scrollYProgress, [0, 1], ['0%', '-5%'])
   return (
     <section className="hero-track" id="about" ref={section} aria-labelledby="hero-name">
-      <div className="hero" data-swimming={inView}>
+      <div className="hero" data-swimming={inView && !desktopPreview}>
         <motion.div aria-hidden="true" className="sky" style={{ y: still ? 0 : distant }} />
         <motion.div
           aria-hidden="true"

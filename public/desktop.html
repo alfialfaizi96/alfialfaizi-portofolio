@@ -42,9 +42,9 @@
   <body>
     <main id="viewport">
       <div id="desktop">
-        <iframe title="Portofolio Alfi Al Faizi dalam tampilan desktop" width="1440" height="900"></iframe>
+        <iframe title="Portofolio Alfi Al Faizi dalam tampilan desktop" width="960" height="600"></iframe>
       </div>
-      <noscript><a href="/">Buka portofolio</a></noscript>
+      <noscript><a href="/?view=desktop-frame">Buka portofolio</a></noscript>
     </main>
     <script>
       const viewport = document.getElementById('viewport')
@@ -54,15 +54,16 @@
       const height = Number(frame.height)
 
       function fitDesktop() {
-        const scale = Math.min(1, viewport.clientWidth / width, viewport.clientHeight / height)
+        const scale = Math.min(1.5, viewport.clientWidth / width, viewport.clientHeight / height)
         desktop.style.width = width * scale + 'px'
         desktop.style.height = height * scale + 'px'
         frame.style.transform = 'scale(' + scale + ')'
       }
 
       fitDesktop()
-      new ResizeObserver(fitDesktop).observe(viewport)
-      frame.src = '/' + location.hash
+      window.addEventListener('resize', fitDesktop)
+      window.visualViewport?.addEventListener('resize', fitDesktop)
+      frame.src = '/?view=desktop-frame' + location.hash
     </script>
   </body>
 </html>

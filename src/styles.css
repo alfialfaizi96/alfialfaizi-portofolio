@@ -255,6 +255,22 @@ body:has(.experience[data-tone='dark']) .navigation[data-section='experience'] {
 .hero[data-swimming='false'] .jelly-plane img {
   animation-play-state: paused;
 }
+
+[data-desktop-preview] .jelly-plane img {
+  animation: none;
+}
+[data-desktop-preview] .jelly-plane {
+  will-change: auto;
+}
+[data-desktop-preview] .sky {
+  filter: none;
+  mix-blend-mode: normal;
+}
+[data-desktop-preview] .navigation,
+[data-desktop-preview] .folder-frost {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 .main-jelly {
   z-index: 3;
   height: 93%;

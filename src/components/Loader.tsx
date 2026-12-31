@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { desktopPreview } from '../desktop-preview'
 
 export default function Loader() {
   const [state, setState] = useState<'loading' | 'leaving' | 'done'>(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash
+    desktopPreview || window.matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash
       ? 'done'
       : 'loading',
   )

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MotionValue } from 'framer-motion'
+import { desktopPreview } from '../desktop-preview'
 
 const url = new URL('../assets/3d model/screen-Dashboard.glb', import.meta.url).href
 const DEG = Math.PI / 360
@@ -33,7 +34,7 @@ export default function Laptop({ onReady, opening, zoom }: { onReady: (ready: bo
     if (!el) return
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !desktopPreview })
     } catch {
       onReady(false)
       return
@@ -101,7 +102,8 @@ export default function Laptop({ onReady, opening, zoom }: { onReady: (ready: bo
       if (!model || !display || !hinge || disposed || lost || stage.dataset.mediaCover) return
       if (sizeDirty) {
         sizeDirty = false
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.35, Math.sqrt(1_600_000 / (width * height)))
+        const maxPixelRatio = desktopPreview ? 1 : 1.35
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio, Math.sqrt(1_600_000 / (width * height)))
         if (pixelRatio !== renderer.getPixelRatio()) renderer.setPixelRatio(pixelRatio)
         renderer.setSize(width, height, false)
       }
